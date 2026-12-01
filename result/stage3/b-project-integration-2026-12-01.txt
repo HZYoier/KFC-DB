@@ -1,0 +1,643 @@
+Whole project integration | 2026-12-01 | source main 7264bce
+Command: .venv/Scripts/python.exe -X utf8 tests/stage3/b_programmability/project_integration.py --sql-server localhost\MSSQLSERVER2
+Exit code: 0
+Scope: disposable formal v1.1; Flask test clients with real SQL connections; six real employee SQL logins and one restricted guest login; reports/master/inventory checks use Windows connection with EXECUTE AS USER.
+C smoke is reused with isolated database settings and minimum settled order count >=2 instead of its exact two-order seed. No production settings changed.
+
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]模块 'sp_create_product' 取决于缺少的对象 'dbo.sp_write_audit_log'。仍将创建此模块；但是，只有在该对象存在之后它才能成功运行。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]模块 'sp_update_product_price' 取决于缺少的对象 'dbo.sp_write_audit_log'。仍将创建此模块；但是，只有在该对象存在之后它才能成功运行。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]模块 'sp_set_product_bom' 取决于缺少的对象 'dbo.sp_write_audit_log'。仍将创建此模块；但是，只有在该对象存在之后它才能成功运行。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]模块 'sp_set_combo_component' 取决于缺少的对象 'dbo.sp_write_audit_log'。仍将创建此模块；但是，只有在该对象存在之后它才能成功运行。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]模块 'sp_create_promotion' 取决于缺少的对象 'dbo.sp_write_audit_log'。仍将创建此模块；但是，只有在该对象存在之后它才能成功运行。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]模块 'sp_update_promotion_status' 取决于缺少的对象 'dbo.sp_write_audit_log'。仍将创建此模块；但是，只有在该对象存在之后它才能成功运行。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]模块 'sp_add_promotion_product_rule' 取决于缺少的对象 'dbo.sp_write_audit_log'。仍将创建此模块；但是，只有在该对象存在之后它才能成功运行。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]模块 'sp_update_promotion_product_rule' 取决于缺少的对象 'dbo.sp_write_audit_log'。仍将创建此模块；但是，只有在该对象存在之后它才能成功运行。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]模块 'sp_create_member_level' 取决于缺少的对象 'dbo.sp_write_audit_log'。仍将创建此模块；但是，只有在该对象存在之后它才能成功运行。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]模块 'sp_update_member_level' 取决于缺少的对象 'dbo.sp_write_audit_log'。仍将创建此模块；但是，只有在该对象存在之后它才能成功运行。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]模块 'sp_update_member_level_status' 取决于缺少的对象 'dbo.sp_write_audit_log'。仍将创建此模块；但是，只有在该对象存在之后它才能成功运行。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: B seed orders
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]09d 完成：采购单 CLOSED 且收齐、关联建议 CLOSED、现有量回到安全线、RECEIPT 两条、审计齐备。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A1 重复手机号被拒
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A2 新手机号可建档、初始积分为 0 且带默认等级
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A3 负数价格被拒
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A4 正数价格可改且落库
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A5 促销结束早于开始被拒
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A6 合法促销可建且建档即未启用
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A7 重叠促销按 priority 取唯一最高优先级
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A8 视图与函数在同一时刻同价同促销 ID
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A9 无用料单品不能上架
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A10 有用料单品可以上架
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A11 子项无用料的套餐不能上架
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A12 单品 BOM 视图分支
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A13 套餐 BOM 视图分支（展开、缩放与跨子项合计）
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: pass=13 fail=0
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: invalid JSON is rejected
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: non-positive quantity is rejected
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: inactive product is rejected
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: active product without BOM is rejected
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: unpaid order cannot start production
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: payment amount mismatch is rejected
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: duplicate payment is rejected
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: customer without an active member level cannot pay
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: payment FK fault rolls back payment order and ledger
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: invalid state transition is rejected
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: item price snapshot survives product price change
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: combo order expands through B item snapshot, A BOM view, and C inventory lock
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: pickup makes ledger effective with snapshot FLOOR points and known threshold level change
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: delivery completion makes ledger effective
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: full pre-consume refund cancels order and refunds paid amount
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: pass=15 fail=0
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T1 E2E-01/04 三笔种子订单终态与成交价/促销快照
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T2 流水形状合规、三类迁移按单据去重 LOCK 3 / CONSUME 2 / RELEASE 1
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T3 库存永不为负，账本双向勾稽（锁定/现有量），流水引用约定成立
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T4 E2E-02/03 积分流水全部 EFFECTIVE，顾客积分与流水勾稽
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T5 E2E-06 建议已关闭且唯一、采购单 CLOSED 收齐、两张 RECEIPT 与建议量勾稽
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T6 敏感操作（收货/提交/审批/角色分配）审计齐备且字段完整
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T7 E2E-05 库存不足下单被拒（50000：可用库存不足）且订单/明细/流水零新增
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T8 E2E-05 对照 小数量下单成功并写入 LOCK 流水（锁定量按 BOM 用量增加）
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T9 制作完成抛错被拒（50000：现有量或锁定量小于待实扣量），整批回滚后订单/明细/流水/锁定量均回到测试前状态
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T10 建议 PENDING→（调整）→SUBMITTED→REJECTED，调整/建议调整/提交/驳回四类审计齐备
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T10b 值班经理审批被拒（229：EXECUTE 只授给 role_store_manager）
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T10c 对已提交建议的调整被拒（50000：仅可调整处于 PENDING 的建议）
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T11 E2E-06 下压→建议→提交→审批→两次收货 APPROVED→PARTIALLY_RECEIVED→CLOSED，收货后现有量增加且账实相符
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T12 E2E-07 取餐员可查取餐板、查不到含金额视图，厨师可查后厨队列，收银员不能调整库存（229）
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T12b 收银员不能直接修改商品价格、库存或顾客积分
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T12c 骑手不能确认分配给其他员工的配送单
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T13 已关闭采购单再收货被拒（50000：只允许对 APPROVED 或 PARTIALLY_RECEIVED 收货）
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: T14 值班经理不能调用角色分配过程（229：EXECUTE 只授给 role_store_manager）
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: pass=18 fail=0
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: baseline batch completed.
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]12: cust_app grants applied (4 customer procedures).
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]12: employee grants, cust_app, and role-sync signatures verified.
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: migration committed (v1.0 marker written; 11a/11b/11c/12).
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]=== regression: 13a master ===
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A1 UQ_Category_category_name 拒绝重复
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A2 UQ_Product_product_name 拒绝重复
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A3 UQ_Ingredient_name_unit 拒绝重复
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A4 UQ_MemberLevel_threshold_points 拒绝重复
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A5 UQ_MemberLevel_level_name 拒绝重复
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A6 期初 offset 与基线一致（3 位顾客）
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A7 EFFECTIVE 流水事实与基线一致（2 笔）
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A8 等级停用后成员等级置空
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A9 调门槛与加档都不回溯已有顾客
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A10 同窗两档价取高优先级
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: pass=10 fail=0
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]=== regression: 13b order baseline ===
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline SalesOrder
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline SalesOrderItem
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline Payment
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline Delivery
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline PointLedger
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT 13b baseline: pass=5 fail=0 total=5
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]=== regression: 13b order write contract ===
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT 13b write signatures: pass=8 fail=0 total=8
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]=== regression: 13c inventory security ===
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-1 Permission 58 / RolePermission 71 / 新增码集合一致
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-2 旧 46 码名称保真
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-3 旧 52 行保真
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-4 新增 19 行（context 7 / A 4 / B 6 / C 1）/ v1.1 新增 0 行
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-5 白名单 = Permission = RolePermission 码集合
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-6 71 对 role_* GRANT 与映射逐对相等
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-7 cust_app 仅四个顾客过程、无角色成员
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-8 cust_app 直调员工过程/基表均 229
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-9 身份上下文 51004 + test_cashier 三结果集正例
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-10 同建议单第二张采购单被唯一约束拒绝
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-11 库存非负、锁定/现有量双向勾稽
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-12 开放建议唯一、采购单恰好一条明细
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-13 三个角色同步过程各一条签名
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-14 C 域四视图 QUOTED_IDENTIFIER/ANSI_NULLS 均为 ON
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-15 员工角色查询仅店长可读、普通岗位 229
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: pass=15 fail=0
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: regression files=4 expected_pass=38 fail=0 (13a 10 + 13b 5 + 13b 8 + 13c 15)
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline SalesOrder
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline SalesOrderItem
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline Payment
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline Delivery
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline PointLedger
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT 13b baseline: pass=5 fail=0 total=5
+PASS 01 13b v1.0 baseline
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]20: InventoryAudit and SalesOrderItem discount columns created.
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]21c: sp_adjust_inventory upgraded and fn_replenishment_qty created.
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]22c: tr_Inventory_Audit created (set-based inventory audit).
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: 27 new_permission_codes=6 new_role_grants=7
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: stage3 migration committed (v1.1 marker written; 20/21b/21a/21c/22b/22c/27).
+PASS 02 formal v1.1 migration commits with 64 permissions and 78 role mappings
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]=== regression: 13a master ===
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A1 UQ_Category_category_name 拒绝重复
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A2 UQ_Product_product_name 拒绝重复
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A3 UQ_Ingredient_name_unit 拒绝重复
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A4 UQ_MemberLevel_threshold_points 拒绝重复
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A5 UQ_MemberLevel_level_name 拒绝重复
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A6 期初 offset 与基线一致（3 位顾客）
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A7 EFFECTIVE 流水事实与基线一致（2 笔）
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A8 等级停用后成员等级置空
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A9 调门槛与加档都不回溯已有顾客
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: A10 同窗两档价取高优先级
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: pass=10 fail=0
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]=== regression: 13b order baseline ===
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline SalesOrder
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline SalesOrderItem
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline Payment
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline Delivery
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 13b baseline PointLedger
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT 13b baseline: pass=5 fail=0 total=5
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]=== regression: 13b order write contract ===
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT 13b write signatures: pass=8 fail=0 total=8
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]=== regression: 13c inventory security ===
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-1 Permission 64 / RolePermission 78 / 新增码集合一致
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-2 旧 46 码名称保真
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-3 旧 52 行保真
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-4 新增 19 行（context 7 / A 4 / B 6 / C 1）/ v1.1 新增 7 行
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-5 白名单 = Permission = RolePermission 码集合
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-6 78 对 role_* GRANT 与映射逐对相等
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-7 cust_app 仅四个顾客过程、无角色成员
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-8 cust_app 直调员工过程/基表均 229
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-9 身份上下文 51004 + test_cashier 三结果集正例
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-10 同建议单第二张采购单被唯一约束拒绝
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-11 库存非负、锁定/现有量双向勾稽
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-12 开放建议唯一、采购单恰好一条明细
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-13 三个角色同步过程各一条签名
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-14 C 域四视图 QUOTED_IDENTIFIER/ANSI_NULLS 均为 ON
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS: 13c-15 员工角色查询仅店长可读、普通岗位 229
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: pass=15 fail=0
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: regression files=4 expected_pass=38 fail=0 (13a 10 + 13b 5 + 13b 8 + 13c 15)
+PASS 03 formal v1.1 passes all 38 legacy SQL checks including versioned permissions
+PASS B permissions test_store_manager report/view/discount/update (1, 1, 1, 0)
+PASS B permissions test_cashier report/view/discount/update (0, 0, 0, 0)
+PASS B permissions test_chef report/view/discount/update (0, 0, 0, 0)
+PASS B permissions test_packer report/view/discount/update (0, 0, 0, 0)
+PASS B permissions test_rider report/view/discount/update (0, 0, 0, 0)
+PASS B permissions test_shift_manager report/view/discount/update (0, 0, 0, 0)
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b sales report date guard 54201
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b sales report date guard 54202
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b batch completion and settled net lines
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b completion trigger guard 54210
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b completion trigger guard 54211
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b completion trigger guard 54212
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b completion trigger guard 54213
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b completion trigger guard 54214
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: stage3-b-regression suites=2 pass=8 fail=0
+PASS 04 pre-existing lines have zero discount snapshots
+PASS 05 13b v1.1 still rejects base column drift
+PASS 06 13b v1.1 rejects unapproved additional columns
+PASS 07 sales report date validation
+PASS 08 empty report returns zero summary and empty breakdown
+PASS 09 both order paths persist same discount; cents and net total reconcile
+{"ts": "2026-12-01T16:55:51+0800", "request_id": "e3ea2c6b9197", "operation": "orders.action", "role": "-", "code": "E_FORBIDDEN", "result": "error", "detail": {"sql_number": null, "raw": null}}
+{"ts": "2026-12-01T16:55:52+0800", "request_id": "158bdc71cb4b", "operation": "orders.create", "role": "-", "code": "E_CONFLICT", "result": "error", "detail": {"sql_number": 2627, "raw": "23000 | [23000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]违反了 UNIQUE KEY 约束“UQ_SalesOrder_order_no”。不能在对象“dbo.SalesOrder”中插入重复键。重复键值为 (B-69E1ECDB3B7145679073A11C52DB3F46)。 (2627) (SQLExecDirectW)"}}
+{"ts": "2026-12-01T16:55:54+0800", "request_id": "bb20e6c42d9a", "operation": "orders.action", "role": "-", "code": "E_FORBIDDEN", "result": "error", "detail": {"sql_number": null, "raw": null}}
+{"ts": "2026-12-01T16:56:04+0800", "request_id": "2e585ab8350a", "operation": "api.master_write", "role": "-", "code": "E_FORBIDDEN", "result": "error", "detail": {"sql_number": null, "raw": null}}
+{"ts": "2026-12-01T16:56:04+0800", "request_id": "37975a576d81", "operation": "api.master_list", "role": "-", "code": "E_FORBIDDEN", "result": "error", "detail": {"sql_number": 229, "raw": "42000 | [42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]拒绝了对对象 'sp_list_master_records' (数据库 'KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2'，架构 'dbo')的 EXECUTE 权限。 (229) (SQLExecDirectW)"}}
+PASS v1.1 payment SQL snapshots render in the cashier page, including legacy rows
+PASS 10 both order paths allocate a rounding residual beyond one line
+PASS 11 actual pickup and its completion trigger
+PASS 12 actual delivery after BOM edit consumes only reserved ingredients
+PASS 13 reject repeated completion and invalid transition
+PASS 14 set-based trigger accepts two valid updated rows
+PASS 15 one invalid row rejects whole batch with no half completion
+PASS 16 finish with no stock consumption is rejected
+PASS 17 terminal transition rejects empty lines or missing completion time
+PASS 18 a line without BOM or prior reservations needs no stock movement
+PASS 19 both terminal states count; midnight boundary and component exclusion
+PASS 20 reports agree with A summary on the same day
+PASS 21 daily cumulative net sales preserve day count and reconcile
+RESULT: pass=21 fail=0 total=21
+24b order=33 focus=None: [(None, 0, '/49/', '双人分享餐', 2), (49, 1, '/49/50/', '香辣鸡腿堡', 2), (49, 1, '/49/51/', '劲脆鸡腿堡', 2), (49, 1, '/49/52/', '可乐(中)', 4)]
+PASS 24b real one-level order uses snapshot quantities without multiplying twice
+24b order=33 focus=49: [(None, 0, '/49/', '双人分享餐', 2), (49, 1, '/49/50/', '双人分享餐', 2), (50, 2, '/49/50/53/', '香辣鸡腿堡', 6), (49, 1, '/49/51/', '劲脆鸡腿堡', 2), (49, 1, '/49/52/', '可乐(中)', 4)]
+24b order=33 focus=50: [(49, 1, '/49/50/', '双人分享餐', 2), (50, 2, '/49/50/53/', '香辣鸡腿堡', 6)]
+24b order=33 focus=53: [(50, 2, '/49/50/53/', '香辣鸡腿堡', 6)]
+24b order=-1 focus=None: []
+24b order=33 focus=-1: []
+PASS 24b two levels, root/middle/leaf, missing order and missing item
+PASS 24b fixture rolled back
+25b | commit pickup | 34 | READY_FOR_PICKUP | 2026-12-01 16:55:50 | 38.00 | 1.90 | 36.10 | 0 | 1
+25b | 1 | 106.000 | 104.000 | 8.000 | 6.000 | -2.000 | -2.000
+25b | 2 | 374.000 | 372.000 | 8.000 | 6.000 | -2.000 | -2.000
+25b | 3 | 4340.000 | 4280.000 | 210.000 | 150.000 | -60.000 | -60.000
+25b | 4 | 7420.000 | 7380.000 | 175.000 | 135.000 | -40.000 | -40.000
+25b | commit pickup | None | READY_FOR_PICKUP | 2026-12-01 16:55:50 | 0 | 4 | 0
+25b | PICKUP | 52401 | READY_FOR_PICKUP | 0
+25b | PICKUP | 52401 | PICKED_UP | 0
+25b | commit delivery | 35 | READY_FOR_DELIVERY | 2026-12-01 16:55:51 | 38.00 | 1.90 | 36.10 | 1 | 1
+25b | 1 | 104.000 | 102.000 | 8.000 | 6.000 | -2.000 | -2.000
+25b | 2 | 372.000 | 370.000 | 8.000 | 6.000 | -2.000 | -2.000
+25b | 3 | 4280.000 | 4220.000 | 210.000 | 150.000 | -60.000 | -60.000
+25b | 4 | 7380.000 | 7340.000 | 175.000 | 135.000 | -40.000 | -40.000
+25b | commit delivery | None | READY_FOR_DELIVERY | 2026-12-01 16:55:51 | 1 | 4 | 0
+25b | DELIVERY | 52401 | READY_FOR_DELIVERY | 0
+25b | DELIVERY | 52401 | COMPLETED | 0
+25b | forced rollback after writes | 36 | READY_FOR_DELIVERY | 2026-12-01 16:55:51 | 38.00 | 1.90 | 36.10 | 1 | 1
+25b | 1 | 102.000 | 100.000 | 8.000 | 6.000 | -2.000 | -2.000
+25b | 2 | 370.000 | 368.000 | 8.000 | 6.000 | -2.000 | -2.000
+25b | 3 | 4220.000 | 4160.000 | 210.000 | 150.000 | -60.000 | -60.000
+25b | 4 | 7340.000 | 7300.000 | 175.000 | 135.000 | -40.000 | -40.000
+25b | forced rollback after writes | 54222 | IN_PRODUCTION | None | 0 | 0 | 0
+25b | 1 | 102.000 | 102.000 | 8.000 | 8.000
+25b | 2 | 370.000 | 370.000 | 8.000 | 8.000
+25b | 3 | 4220.000 | 4220.000 | 210.000 | 210.000
+25b | 4 | 7340.000 | 7340.000 | 175.000 | 175.000
+25b | missing order | 52401 | IN_PRODUCTION | None | 0 | 0 | 0
+25b | 1 | 102.000 | 102.000 | 10.000 | 10.000
+25b | 2 | 370.000 | 370.000 | 10.000 | 10.000
+25b | 3 | 4220.000 | 4220.000 | 270.000 | 270.000
+25b | 4 | 7340.000 | 7340.000 | 215.000 | 215.000
+25b | no sellable lines | 52402 | IN_PRODUCTION | None | 0 | 0 | 0
+25b | 1 | 102.000 | 102.000 | 12.000 | 12.000
+25b | 2 | 370.000 | 370.000 | 12.000 | 12.000
+25b | 3 | 4220.000 | 4220.000 | 330.000 | 330.000
+25b | 4 | 7340.000 | 7340.000 | 255.000 | 255.000
+25b | no outstanding reservation | 50000 | IN_PRODUCTION | None | 0 | 0 | 0
+25b | 1 | 102.000 | 102.000 | 14.000 | 14.000
+25b | 2 | 370.000 | 370.000 | 14.000 | 14.000
+25b | 3 | 4220.000 | 4220.000 | 390.000 | 390.000
+25b | 4 | 7340.000 | 7340.000 | 295.000 | 295.000
+25b | insufficient locked quantity | 50000 | IN_PRODUCTION | None | 0 | 0 | 0
+25b | 1 | 102.000 | 102.000 | 16.000 | 16.000
+25b | 2 | 370.000 | 370.000 | 16.000 | 16.000
+25b | 3 | 4220.000 | 4220.000 | 450.000 | 450.000
+25b | 4 | 7340.000 | 7340.000 | 335.000 | 335.000
+25b | 25b PASS | 7 | 0
+PASS six Flask roles: login/logout, cashier create/pay, chef start, packing/pickup, waiter board, rider/manager pages, CSRF/replay/role negatives
+PASS BT-10 lookup by pre-submit number recovers discarded response; disabled waiter loses workbench session
+PASS Flask rider claim and delivery completion, effective points
+PASS Flask manager cancellation and full refund, release and voided points
+PASS BT-07 concurrent real rider logins: one claim, loser SQL 52602, cross-rider 52702, repeat completion 52701
+PASS BT-08 real Common transaction rolls back long-JSON order, items and stock lock
+PASS temporary SQL logins removed
+PASS formal v1.1 employee login, all order HTTP writes and two-rider claim
+PASS SQL grants: manager reports and read-only audit; cashier receives 229 on both
+PASS matching report and TVF: (datetime.date(2026, 12, 1), datetime.date(2099, 1, 2)) (9, 21, Decimal('361.76')) (21, Decimal('361.76'))
+RESULT: Flask reports, empty range, audit read/filter/deny, shift replenishment verified
+PASS real SQL master lists (nine entities), API write and CSRF, inventory HTTP adjustment, cashier denial
+PASS real guest SQL login: catalog/register/place/lookup, wrong mobile and invalid cart
+RESULT: project HTTP integration groups=4 failed=0
+26b environment Microsoft SQL Server 2025 (RTM) - 17.0.1000.7 (X64)
+	Oct 21 2025 12:05:57
+	Copyright (C) 2025 Microsoft Corporation
+	Standard Developer Edition (64-bit) on Windows 10 Home China 10.0 <X64> (Build 26300: ) (Hypervisor)
+ RCSI False
+26b P/Q 9 10 initial 10/8
+26b session/isolation (85, 2)
+26b session/isolation (189, 2)
+26b session/isolation (190, 2)
+26b A1 finish held 49 P 8.000
+26b B1 receipt waiting (189, 85, 'LCK_M_U', 'KEY: 9:72057594048806912 (eeaf10979ec2)')
+PASS 26b receipt/order 1 commit P 13.000 locked 0.000 order READY_FOR_PICKUP purchase CLOSED; trancount 0
+26b session/isolation (85, 2)
+26b session/isolation (189, 2)
+26b session/isolation (190, 2)
+26b A1 finish held 50 P 8.000
+26b B1 receipt waiting (189, 85, 'LCK_M_U', 'KEY: 9:72057594048806912 (5cd3004a5da8)')
+PASS 26b receipt/order 2 commit P 13.000 locked 0.000 order READY_FOR_PICKUP purchase CLOSED; trancount 0
+26b session/isolation (85, 2)
+26b session/isolation (189, 2)
+26b session/isolation (190, 2)
+26b A1 finish held 51 P 8.000
+26b B1 receipt waiting (189, 85, 'LCK_M_U', 'KEY: 9:72057594048806912 (38892bf5928b)')
+PASS 26b receipt/order 3 commit P 13.000 locked 0.000 order READY_FOR_PICKUP purchase CLOSED; trancount 0
+26b session/isolation (85, 2)
+26b session/isolation (189, 2)
+26b session/isolation (190, 2)
+26b A1 finish held 52 P 8.000
+26b B1 receipt waiting (189, 85, 'LCK_M_U', 'KEY: 9:72057594048806912 (61b7a31bf3be)')
+PASS 26b receipt/order 1 rollback P 15.000 locked 2.000 order IN_PRODUCTION purchase CLOSED; trancount 0
+26b session/isolation (85, 2)
+26b session/isolation (189, 2)
+26b session/isolation (190, 2)
+26b A1 finish held 53 P 8.000
+26b B1 receipt waiting (189, 85, 'LCK_M_U', 'KEY: 9:72057594048806912 (8af53b2851e1)')
+PASS 26b receipt/order 2 rollback P 15.000 locked 2.000 order IN_PRODUCTION purchase CLOSED; trancount 0
+26b session/isolation (85, 2)
+26b session/isolation (189, 2)
+26b session/isolation (190, 2)
+26b A1 finish held 54 P 8.000
+26b B1 receipt waiting (189, 85, 'LCK_M_U', 'KEY: 9:72057594048806912 (d3cbb3c630d4)')
+PASS 26b receipt/order 3 rollback P 15.000 locked 2.000 order IN_PRODUCTION purchase CLOSED; trancount 0
+26b buyer starts 189 B26-c0cfa85fae3542289e1a54b4d5f43590
+26b buyer starts 190 B26-8ff4b647e29a41499f478deb5c5546f7
+26b buyer ends 189 B26-c0cfa85fae3542289e1a54b4d5f43590 success trancount 0
+26b buyer ends 190 B26-8ff4b647e29a41499f478deb5c5546f7 insufficient stock trancount 0
+PASS 26b competing P x 6 1 P=4 locked=0; one full order, no failed order header or orphan lines/locks [(55, 'B26-c0cfa85fae3542289e1a54b4d5f43590', 'READY_FOR_PICKUP')]
+26b buyer starts 190 B26-9679c2f4b68e4cfcbc1e045975793b7a
+26b buyer starts 189 B26-ae5de64fce584e41b683de265dd8fb81
+26b buyer ends 189 B26-ae5de64fce584e41b683de265dd8fb81 success trancount 0
+26b buyer ends 190 B26-9679c2f4b68e4cfcbc1e045975793b7a insufficient stock trancount 0
+PASS 26b competing P x 6 2 P=4 locked=0; one full order, no failed order header or orphan lines/locks [(57, 'B26-ae5de64fce584e41b683de265dd8fb81', 'READY_FOR_PICKUP')]
+26b buyer starts 190 B26-d55a101e58174bfead7e0eb935da6ef3
+26b buyer starts 189 B26-b6d862bf3eef42de9a5036c9f4c11847
+26b buyer ends 189 B26-b6d862bf3eef42de9a5036c9f4c11847 success trancount 0
+26b buyer ends 190 B26-d55a101e58174bfead7e0eb935da6ef3 insufficient stock trancount 0
+PASS 26b competing P x 6 3 P=4 locked=0; one full order, no failed order header or orphan lines/locks [(60, 'B26-b6d862bf3eef42de9a5036c9f4c11847', 'READY_FOR_PICKUP')]
+RESULT: 26b business concurrency pass=9 fail=0
+reverse P/Q 19 20 observer/order/receipt SPIDs [189, 190, 196]
+lock wait (190, 196, 'LCK_M_S', 'KEY: 9:72057594048872448 (09f75a77941a)')
+receipt deadlock victim: ('40001', '[40001] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Transaction (Process ID 196) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction. (1205) (SQLExecDirectW)')
+ingredient=19 order=61 purchase=11 (Decimal('8.000'), Decimal('0.000')) READY_FOR_PICKUP ('APPROVED', Decimal('0.000')) [('CONSUME', Decimal('-2.000'), Decimal('-2.000'))] [(Decimal('-2.000'), Decimal('-2.000'))]
+ingredient=20 order=62 purchase=12 (Decimal('6.000'), Decimal('0.000')) READY_FOR_PICKUP ('APPROVED', Decimal('0.000')) [('CONSUME', Decimal('-2.000'), Decimal('-2.000'))] [(Decimal('-2.000'), Decimal('-2.000'))]
+transactions open: 0/0/0
+ordered P/Q 21 22 observer/order/receipt SPIDs [53, 54, 55]
+lock wait (55, 54, 'LCK_M_U', 'KEY: 9:72057594048806912 (95272f5d4ae4)')
+ingredient=21 order=63 purchase=13 (Decimal('13.000'), Decimal('0.000')) READY_FOR_PICKUP ('CLOSED', Decimal('5.000')) [('CONSUME', Decimal('-2.000'), Decimal('-2.000')), ('RECEIPT', Decimal('5.000'), Decimal('0.000'))] [(Decimal('-2.000'), Decimal('-2.000')), (Decimal('5.000'), Decimal('0.000'))]
+ingredient=22 order=64 purchase=14 (Decimal('11.000'), Decimal('0.000')) READY_FOR_PICKUP ('CLOSED', Decimal('5.000')) [('CONSUME', Decimal('-2.000'), Decimal('-2.000')), ('RECEIPT', Decimal('5.000'), Decimal('0.000'))] [(Decimal('-2.000'), Decimal('-2.000')), (Decimal('5.000'), Decimal('0.000'))]
+transactions open: 0/0/0
+PASS B review of C business deadlock and ordered locks round 1
+reverse P/Q 23 24 observer/order/receipt SPIDs [53, 54, 55]
+lock wait (54, 55, 'LCK_M_S', 'KEY: 9:72057594048872448 (de91187c1058)')
+receipt deadlock victim: ('40001', '[40001] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Transaction (Process ID 55) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction. (1205) (SQLExecDirectW)')
+ingredient=23 order=65 purchase=15 (Decimal('8.000'), Decimal('0.000')) READY_FOR_PICKUP ('APPROVED', Decimal('0.000')) [('CONSUME', Decimal('-2.000'), Decimal('-2.000'))] [(Decimal('-2.000'), Decimal('-2.000'))]
+ingredient=24 order=66 purchase=16 (Decimal('6.000'), Decimal('0.000')) READY_FOR_PICKUP ('APPROVED', Decimal('0.000')) [('CONSUME', Decimal('-2.000'), Decimal('-2.000'))] [(Decimal('-2.000'), Decimal('-2.000'))]
+transactions open: 0/0/0
+ordered P/Q 25 26 observer/order/receipt SPIDs [53, 54, 55]
+lock wait (55, 54, 'LCK_M_U', 'KEY: 9:72057594048806912 (efef69fe16c9)')
+ingredient=25 order=67 purchase=17 (Decimal('13.000'), Decimal('0.000')) READY_FOR_PICKUP ('CLOSED', Decimal('5.000')) [('CONSUME', Decimal('-2.000'), Decimal('-2.000')), ('RECEIPT', Decimal('5.000'), Decimal('0.000'))] [(Decimal('-2.000'), Decimal('-2.000')), (Decimal('5.000'), Decimal('0.000'))]
+ingredient=26 order=68 purchase=18 (Decimal('11.000'), Decimal('0.000')) READY_FOR_PICKUP ('CLOSED', Decimal('5.000')) [('CONSUME', Decimal('-2.000'), Decimal('-2.000')), ('RECEIPT', Decimal('5.000'), Decimal('0.000'))] [(Decimal('-2.000'), Decimal('-2.000')), (Decimal('5.000'), Decimal('0.000'))]
+transactions open: 0/0/0
+PASS B review of C business deadlock and ordered locks round 2
+reverse P/Q 27 28 observer/order/receipt SPIDs [53, 54, 55]
+lock wait (54, 55, 'LCK_M_S', 'KEY: 9:72057594048872448 (c00375608356)')
+receipt deadlock victim: ('40001', '[40001] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Transaction (Process ID 55) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction. (1205) (SQLExecDirectW)')
+ingredient=27 order=69 purchase=19 (Decimal('8.000'), Decimal('0.000')) READY_FOR_PICKUP ('APPROVED', Decimal('0.000')) [('CONSUME', Decimal('-2.000'), Decimal('-2.000'))] [(Decimal('-2.000'), Decimal('-2.000'))]
+ingredient=28 order=70 purchase=20 (Decimal('6.000'), Decimal('0.000')) READY_FOR_PICKUP ('APPROVED', Decimal('0.000')) [('CONSUME', Decimal('-2.000'), Decimal('-2.000'))] [(Decimal('-2.000'), Decimal('-2.000'))]
+transactions open: 0/0/0
+ordered P/Q 29 30 observer/order/receipt SPIDs [53, 54, 55]
+lock wait (55, 54, 'LCK_M_U', 'KEY: 9:72057594048806912 (60f7da727bb5)')
+ingredient=29 order=71 purchase=21 (Decimal('13.000'), Decimal('0.000')) READY_FOR_PICKUP ('CLOSED', Decimal('5.000')) [('CONSUME', Decimal('-2.000'), Decimal('-2.000')), ('RECEIPT', Decimal('5.000'), Decimal('0.000'))] [(Decimal('-2.000'), Decimal('-2.000')), (Decimal('5.000'), Decimal('0.000'))]
+ingredient=30 order=72 purchase=22 (Decimal('11.000'), Decimal('0.000')) READY_FOR_PICKUP ('CLOSED', Decimal('5.000')) [('CONSUME', Decimal('-2.000'), Decimal('-2.000')), ('RECEIPT', Decimal('5.000'), Decimal('0.000'))] [(Decimal('-2.000'), Decimal('-2.000')), (Decimal('5.000'), Decimal('0.000'))]
+transactions open: 0/0/0
+PASS B review of C business deadlock and ordered locks round 3
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: a-programmability discount pass=27 fail=0 total=27
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: a-programmability sales-summary pass=15 fail=0 total=15
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: a-programmability windows pass=10 fail=0 total=10
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: stage3-a-regression suites=3 pass=52 fail=0
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b sales report date guard 54201
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b sales report date guard 54202
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b batch completion and settled net lines
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b completion trigger guard 54210
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b completion trigger guard 54211
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b completion trigger guard 54212
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b completion trigger guard 54213
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]PASS 28b completion trigger guard 54214
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: stage3-b-regression suites=2 pass=8 fail=0
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]=== c-programmability: schema v1.1 ===
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: c-programmability schema pass=14 fail=0 total=14
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]=== c-programmability: fn_replenishment_qty ===
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: c-programmability replenishment pass=10 fail=0 total=10
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]=== c-programmability: sp_adjust_inventory ===
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: c-programmability adjust_inventory pass=15 fail=0 total=15
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: c-programmability files=3 failed=0
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]=== c-triggers: InventoryAudit ===
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]已将数据库上下文更改为 "KFC_B_STAGE3_bfd12fd756d84e5e8ccd7183fbffa7f2"。
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: c-triggers inventory_audit pass=10 fail=0 total=10
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: c-triggers files=1 failed=0
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: c-transaction replenishment mode=rollback pass=14 fail=0 total=14
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: stage3-c-regression suites=5 pass=63 fail=0
+[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]RESULT: stage3-regression suites=10 pass=123 fail=0 (28a 52 + 28b 8 + 28c 63)
+PASS combined A/B/C verification completed with no open transaction
+PASS isolated database removed
+
+APPLICATION SUITE all-app
+=== common ===
+test_business_codes_map_to_their_classes (test_common.BusinessErrorCodeTests.test_business_codes_map_to_their_classes) ... ok
+test_a_failed_connect_is_mapped_and_leaves_pooling_off (test_common.ConnectionIdentityTests.test_a_failed_connect_is_mapped_and_leaves_pooling_off) ... ok
+test_a_session_without_login_falls_back_to_the_deployment_account (test_common.ConnectionIdentityTests.test_a_session_without_login_falls_back_to_the_deployment_account) ... ok
+test_each_employee_gets_its_own_connection (test_common.ConnectionIdentityTests.test_each_employee_gets_its_own_connection) ... ok
+test_pooling_is_off_before_the_driver_sees_each_connect (test_common.ConnectionIdentityTests.test_pooling_is_off_before_the_driver_sees_each_connect) ... ok
+test_an_illegal_procedure_name_never_opens_a_connection (test_common.ErrorPropagationTests.test_an_illegal_procedure_name_never_opens_a_connection) ... ok
+test_connection_is_closed_even_when_a_later_set_fails (test_common.ErrorPropagationTests.test_connection_is_closed_even_when_a_later_set_fails) ... ok
+test_execute_error_is_mapped_before_any_row_is_returned (test_common.ErrorPropagationTests.test_execute_error_is_mapped_before_any_row_is_returned) ... ok
+test_nextset_error_is_not_mistaken_for_success (test_common.ErrorPropagationTests.test_nextset_error_is_not_mistaken_for_success) ... ok
+test_nextset_error_propagates_as_an_app_error (test_common.ErrorPropagationTests.test_nextset_error_propagates_as_an_app_error) ... ok
+test_a_procedure_without_result_sets_returns_an_empty_list (test_common.ResultSetTests.test_a_procedure_without_result_sets_returns_an_empty_list) ... ok
+test_an_empty_set_keeps_its_position (test_common.ResultSetTests.test_an_empty_set_keeps_its_position) ... ok
+test_decimal_and_unicode_survive_the_round_trip (test_common.ResultSetTests.test_decimal_and_unicode_survive_the_round_trip) ... ok
+test_execute_procedure_still_returns_the_first_non_empty_set (test_common.ResultSetTests.test_execute_procedure_still_returns_the_first_non_empty_set) ... ok
+test_first_non_empty_is_unchanged_for_single_set_callers (test_common.ResultSetTests.test_first_non_empty_is_unchanged_for_single_set_callers) ... ok
+test_single_result_set_is_returned_whole (test_common.ResultSetTests.test_single_result_set_is_returned_whole) ... ok
+test_three_sets_keep_the_procedure_order (test_common.ResultSetTests.test_three_sets_keep_the_procedure_order) ... ok
+test_two_sets_keep_the_procedure_order (test_common.ResultSetTests.test_two_sets_keep_the_procedure_order) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.004s
+
+OK
+RESULT: pass=18 fail=0 skip=0 total=18
+=== auth ===
+test_01_login_form (test_auth.AuthTests.test_01_login_form) ... ok
+test_02_login_success_and_no_password_in_cookie (test_auth.AuthTests.test_02_login_success_and_no_password_in_cookie) ... ok
+test_03_identity_page (test_auth.AuthTests.test_03_identity_page) ... ok
+test_04_login_failure (test_auth.AuthTests.test_04_login_failure) ... ok
+test_05_input_required (test_auth.AuthTests.test_05_input_required) ... ok
+test_06_logout_clears_session (test_auth.AuthTests.test_06_logout_clears_session) ... ok
+test_07_safe_next (test_auth.AuthTests.test_07_safe_next) ... ok
+test_08_current_employee_session (test_auth.AuthTests.test_08_current_employee_session) ... ok
+test_09_dao_three_result_sets (test_auth.AuthTests.test_09_dao_three_result_sets) ... ok
+test_10_stale_identity_detection (test_auth.AuthTests.test_10_stale_identity_detection) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.118s
+
+OK
+RESULT: pass=10 fail=0 skip=0 total=10
+=== master ===
+test_bom_json_is_bound_as_max_not_truncated (test_master.DaoBindingTests.test_bom_json_is_bound_as_max_not_truncated) ... ok
+test_create_product_parameter_order_and_types (test_master.DaoBindingTests.test_create_product_parameter_order_and_types) ... ok
+test_find_customer_binds_mobile_as_varchar_twenty (test_master.DaoBindingTests.test_find_customer_binds_mobile_as_varchar_twenty) ... ok
+test_ingredient_quantity_keeps_three_decimals (test_master.DaoBindingTests.test_ingredient_quantity_keeps_three_decimals) ... ok
+test_list_master_records_binds_entity_then_status (test_master.DaoBindingTests.test_list_master_records_binds_entity_then_status) ... ok
+test_list_master_records_passes_status_through (test_master.DaoBindingTests.test_list_master_records_passes_status_through) ... ok
+test_list_master_records_rejects_a_status_that_is_not_an_enum (test_master.DaoBindingTests.test_list_master_records_rejects_a_status_that_is_not_an_enum) ... ok
+test_promotion_rule_time_uses_the_time2_type (test_master.DaoBindingTests.test_promotion_rule_time_uses_the_time2_type) ... ok
+test_register_delegates_and_re_reads_the_new_id (test_master.DaoBindingTests.test_register_delegates_and_re_reads_the_new_id) ... ok
+test_sale_products_take_defaults_to_one_hundred (test_master.DaoBindingTests.test_sale_products_take_defaults_to_one_hundred) ... ok
+test_conflict_banner_for_a_duplicate_name (test_master.RouteTests.test_conflict_banner_for_a_duplicate_name) ... ok
+test_database_rejection_becomes_a_banner_not_a_500 (test_master.RouteTests.test_database_rejection_becomes_a_banner_not_a_500) ... ok
+test_empty_form_never_reaches_the_write_procedure (test_master.RouteTests.test_empty_form_never_reaches_the_write_procedure) ... ok
+test_index_lists_all_nine_entities (test_master.RouteTests.test_index_lists_all_nine_entities) ... ok
+test_list_page_renders_rows_from_the_procedure (test_master.RouteTests.test_list_page_renders_rows_from_the_procedure) ... ok
+test_list_page_sends_the_entity_code_not_the_url_slug (test_master.RouteTests.test_list_page_sends_the_entity_code_not_the_url_slug) ... ok
+test_missing_identity_surfaces_as_forbidden_banner (test_master.RouteTests.test_missing_identity_surfaces_as_forbidden_banner) ... ok
+test_successful_action_redirects_back_to_its_list (test_master.RouteTests.test_successful_action_redirects_back_to_its_list) ... ok
+test_unknown_action_is_404 (test_master.RouteTests.test_unknown_action_is_404) ... ok
+test_unknown_entity_is_404_without_touching_the_database (test_master.RouteTests.test_unknown_entity_is_404_without_touching_the_database) ... ok
+test_bom_lines_become_the_json_the_procedure_expects (test_master.ServiceValidationTests.test_bom_lines_become_the_json_the_procedure_expects) ... ok
+test_bom_lines_reject_anything_but_pairs (test_master.ServiceValidationTests.test_bom_lines_reject_anything_but_pairs) ... ok
+test_category_name_is_required_and_bounded (test_master.ServiceValidationTests.test_category_name_is_required_and_bounded) ... ok
+test_clock_must_be_24h (test_master.ServiceValidationTests.test_clock_must_be_24h) ... ok
+test_combo_quantity_must_be_a_positive_integer (test_master.ServiceValidationTests.test_combo_quantity_must_be_a_positive_integer) ... ok
+test_customer_type_is_a_fixed_enum (test_master.ServiceValidationTests.test_customer_type_is_a_fixed_enum) ... ok
+test_empty_bom_text_clears_instead_of_failing (test_master.ServiceValidationTests.test_empty_bom_text_clears_instead_of_failing) ... ok
+test_member_level_threshold_accepts_zero (test_master.ServiceValidationTests.test_member_level_threshold_accepts_zero) ... ok
+test_mobile_must_be_eleven_digits (test_master.ServiceValidationTests.test_mobile_must_be_eleven_digits) ... ok
+test_money_is_positive_with_at_most_two_decimals (test_master.ServiceValidationTests.test_money_is_positive_with_at_most_two_decimals) ... ok
+test_multiplier_rejects_third_decimal (test_master.ServiceValidationTests.test_multiplier_rejects_third_decimal) ... ok
+test_number_fields_reject_non_numeric_and_out_of_range (test_master.ServiceValidationTests.test_number_fields_reject_non_numeric_and_out_of_range) ... ok
+test_product_type_is_a_fixed_enum (test_master.ServiceValidationTests.test_product_type_is_a_fixed_enum) ... ok
+test_promotion_end_must_be_after_start (test_master.ServiceValidationTests.test_promotion_end_must_be_after_start) ... ok
+test_status_is_a_fixed_enum (test_master.ServiceValidationTests.test_status_is_a_fixed_enum) ... ok
+test_take_is_bounded_instead_of_silently_clamped (test_master.ServiceValidationTests.test_take_is_bounded_instead_of_silently_clamped) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 0.240s
+
+OK
+RESULT: pass=36 fail=0 skip=0 total=36
+=== orders ===
+test_rows_types_nulls_batch_immutability_permissions_and_outer_rollback (test_baseline_snapshot.BaselineSnapshotTests.test_rows_types_nulls_batch_immutability_permissions_and_outer_rollback) ... ok
+test_bool_and_out_of_range_ids_are_not_bigints (test_orders.OrdersTests.test_bool_and_out_of_range_ids_are_not_bigints) ... ok
+test_cancellation_reason_is_a_fixed_enum (test_orders.OrdersTests.test_cancellation_reason_is_a_fixed_enum) ... ok
+test_client_price_or_component_fields_are_rejected (test_orders.OrdersTests.test_client_price_or_component_fields_are_rejected) ... ok
+test_dao_itself_rejects_missing_identity (test_orders.OrdersTests.test_dao_itself_rejects_missing_identity) ... ok
+test_database_error_propagates_common_mapping_without_retry (test_orders.OrdersTests.test_database_error_propagates_common_mapping_without_retry) ... ok
+test_decimal_trailing_zero_is_not_fractional_cent_rounding (test_orders.OrdersTests.test_decimal_trailing_zero_is_not_fractional_cent_rounding) ... ok
+test_empty_and_duplicate_top_level_items_fail_before_connection (test_orders.OrdersTests.test_empty_and_duplicate_top_level_items_fail_before_connection) ... ok
+test_frozen_queries_use_single_or_multiple_results_and_typed_arguments (test_orders.OrdersTests.test_frozen_queries_use_single_or_multiple_results_and_typed_arguments) ... ok
+test_invalid_query_inputs_do_not_connect (test_orders.OrdersTests.test_invalid_query_inputs_do_not_connect) ... ok
+test_long_json_is_bound_as_max_not_silently_truncated (test_orders.OrdersTests.test_long_json_is_bound_as_max_not_silently_truncated) ... ok
+test_missing_identity_never_falls_back_to_deployment_connection (test_orders.OrdersTests.test_missing_identity_never_falls_back_to_deployment_connection) ... ok
+test_money_rejects_float_nan_fraction_and_overflow (test_orders.OrdersTests.test_money_rejects_float_nan_fraction_and_overflow) ... ok
+test_nonempty_payment_label_is_not_an_unapproved_ascii_enum (test_orders.OrdersTests.test_nonempty_payment_label_is_not_an_unapproved_ascii_enum) ... ok
+test_order_number_preserved_exactly_for_result_unknown_recovery (test_orders.OrdersTests.test_order_number_preserved_exactly_for_result_unknown_recovery) ... ok
+test_payment_decimal_and_explicit_null_keep_exact_binding (test_orders.OrdersTests.test_payment_decimal_and_explicit_null_keep_exact_binding) ... ok
+test_quantity_and_order_number_boundaries (test_orders.OrdersTests.test_quantity_and_order_number_boundaries) ... ok
+test_rider_and_manager_ids_are_explicit_not_role_impersonation (test_orders.OrdersTests.test_rider_and_manager_ids_are_explicit_not_role_impersonation) ... ok
+test_single_order_actions_use_existing_procedure_names (test_orders.OrdersTests.test_single_order_actions_use_existing_procedure_names) ... ok
+test_valid_order_keeps_snapshot_price_out_of_client_payload (test_orders.OrdersTests.test_valid_order_keeps_snapshot_price_out_of_client_payload) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 3.945s
+
+OK
+RESULT: pass=20 fail=0 skip=0 total=20
+=== inventory ===
+test_01_qty_boundaries (test_inventory.InventoryServiceTests.test_01_qty_boundaries) ... ok
+test_02_adjust_binds_typed_params (test_inventory.InventoryServiceTests.test_02_adjust_binds_typed_params) ... ok
+test_03_create_suggestion_binds (test_inventory.InventoryServiceTests.test_03_create_suggestion_binds) ... ok
+test_04_receive_optional_none (test_inventory.InventoryServiceTests.test_04_receive_optional_none) ... ok
+test_05_reject_requires_reason (test_inventory.InventoryServiceTests.test_05_reject_requires_reason) ... ok
+test_06_list_inventory_uses_view (test_inventory.InventoryServiceTests.test_06_list_inventory_uses_view) ... ok
+test_07_list_movements_filter (test_inventory.InventoryServiceTests.test_07_list_movements_filter) ... ok
+test_08_allowed_actions (test_inventory.InventoryServiceTests.test_08_allowed_actions) ... ok
+test_09_route_requires_login (test_inventory.InventoryServiceTests.test_09_route_requires_login) ... ok
+test_10_template_renders (test_inventory.InventoryServiceTests.test_10_template_renders) ... ok
+test_11_list_employee_roles_uses_proc (test_inventory.InventoryServiceTests.test_11_list_employee_roles_uses_proc) ... ok
+test_12_roles_template_renders (test_inventory.InventoryServiceTests.test_12_roles_template_renders) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.083s
+
+OK
+RESULT: pass=12 fail=0 skip=0 total=12
+=== customer ===
+test_01_home_is_public_and_has_three_forms (test_customer.CustomerServiceTests.test_01_home_is_public_and_has_three_forms) ... ok
+test_02_register_rejects_bad_mobile_without_dao (test_customer.CustomerServiceTests.test_02_register_rejects_bad_mobile_without_dao) ... ok
+test_03_register_success_renders_id_and_passes_mobile (test_customer.CustomerServiceTests.test_03_register_success_renders_id_and_passes_mobile) ... ok
+test_04_place_order_rejects_bad_items_without_dao (test_customer.CustomerServiceTests.test_04_place_order_rejects_bad_items_without_dao) ... ok
+test_05_place_order_normalizes_line_items_and_renders_result (test_customer.CustomerServiceTests.test_05_place_order_normalizes_line_items_and_renders_result) ... ok
+test_06_place_order_rejects_duplicate_product (test_customer.CustomerServiceTests.test_06_place_order_rejects_duplicate_product) ... ok
+test_07_list_orders_rejects_bad_pickup (test_customer.CustomerServiceTests.test_07_list_orders_rejects_bad_pickup) ... ok
+test_08_list_orders_uppercases_pickup_and_renders_rows (test_customer.CustomerServiceTests.test_08_list_orders_uppercases_pickup_and_renders_rows) ... ok
+test_09_missing_cust_credentials_is_503_and_does_not_call_dao (test_customer.CustomerServiceTests.test_09_missing_cust_credentials_is_503_and_does_not_call_dao) ... ok
+test_10_dao_binds_customer_place_order_contract_types (test_customer.CustomerServiceTests.test_10_dao_binds_customer_place_order_contract_types) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.154s
+
+OK
+RESULT: pass=10 fail=0 skip=0 total=10
+=== api ===
+test_csrf_endpoint_token_is_accepted (test_api.ApiTests.test_csrf_endpoint_token_is_accepted) ... ok
+test_list_passes_the_entity_code_and_status (test_api.ApiTests.test_list_passes_the_entity_code_and_status) ... ok
+test_list_returns_rows_and_count (test_api.ApiTests.test_list_returns_rows_and_count) ... ok
+test_list_unknown_entity_is_404_json (test_api.ApiTests.test_list_unknown_entity_is_404_json) ... ok
+test_meta_lists_eighteen_actions (test_api.ApiTests.test_meta_lists_eighteen_actions) ... ok
+test_meta_lists_nine_entities (test_api.ApiTests.test_meta_lists_nine_entities) ... ok
+test_post_array_becomes_the_json_text_the_procedure_expects (test_api.ApiTests.test_post_array_becomes_the_json_text_the_procedure_expects) ... ok
+test_post_runs_the_procedure_with_form_shaped_strings (test_api.ApiTests.test_post_runs_the_procedure_with_form_shaped_strings) ... ok
+test_post_unknown_action_is_404 (test_api.ApiTests.test_post_unknown_action_is_404) ... ok
+test_post_validation_error_is_e_input_with_request_id (test_api.ApiTests.test_post_validation_error_is_e_input_with_request_id) ... ok
+test_post_with_a_wrong_csrf_is_forbidden (test_api.ApiTests.test_post_with_a_wrong_csrf_is_forbidden) ... ok
+test_post_without_csrf_is_forbidden_and_skips_the_database (test_api.ApiTests.test_post_without_csrf_is_forbidden_and_skips_the_database) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.126s
+
+OK
+RESULT: pass=12 fail=0 skip=0 total=12
+RESULT: run-all files=7 failed=0
+
+APPLICATION SUITE a-app
+test_date_parameter_uses_the_date_type (test_reports.DateBindingTests.test_date_parameter_uses_the_date_type) ... ok
+test_page_renders_summary_and_items_from_the_procedure (test_reports.SalesReportRouteTests.test_page_renders_summary_and_items_from_the_procedure) ... ok
+test_page_without_query_does_not_call_the_procedure (test_reports.SalesReportRouteTests.test_page_without_query_does_not_call_the_procedure) ... ok
+test_bad_date_shape_is_rejected (test_reports.SalesReportServiceTests.test_bad_date_shape_is_rejected) ... ok
+test_empty_date_is_rejected (test_reports.SalesReportServiceTests.test_empty_date_is_rejected) ... ok
+test_empty_summary_set_is_an_internal_error (test_reports.SalesReportServiceTests.test_empty_summary_set_is_an_internal_error) ... ok
+test_one_result_set_is_an_internal_error (test_reports.SalesReportServiceTests.test_one_result_set_is_an_internal_error) ... ok
+test_reversed_range_is_rejected_before_calling_the_procedure (test_reports.SalesReportServiceTests.test_reversed_range_is_rejected_before_calling_the_procedure) ... ok
+test_two_sets_are_returned_unchanged (test_reports.SalesReportServiceTests.test_two_sets_are_returned_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.059s
+
+OK
+RESULT: pass=9 fail=0 skip=0 total=9
+
+APPLICATION SUITE c-app
+test_audit_filters_and_displays_database_row (test_inventory_audit.InventoryAuditTests.test_audit_filters_and_displays_database_row) ... ok
+test_missing_permission_returns_403_before_query (test_inventory_audit.InventoryAuditTests.test_missing_permission_returns_403_before_query) ... ok
+test_01_default_qty_uses_database_function (test_inventory_qty.ReplenishmentQtyServiceTests.test_01_default_qty_uses_database_function) ... ok
+test_02_blank_min_qty_binds_null (test_inventory_qty.ReplenishmentQtyServiceTests.test_02_blank_min_qty_binds_null) ... ok
+test_03_negative_target_rejected_without_query (test_inventory_qty.ReplenishmentQtyServiceTests.test_03_negative_target_rejected_without_query) ... ok
+test_04_null_function_result_is_notfound (test_inventory_qty.ReplenishmentQtyServiceTests.test_04_null_function_result_is_notfound) ... ok
+test_reports_link_is_hidden_without_permission_code (test_reports_menu.ReportsMenuTests.test_reports_link_is_hidden_without_permission_code) ... ok
+test_reports_link_is_visible_with_permission_code (test_reports_menu.ReportsMenuTests.test_reports_link_is_visible_with_permission_code) ... ok
+RESULT: pass=8 fail=0 skip=0 total=8
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.090s
+
+OK

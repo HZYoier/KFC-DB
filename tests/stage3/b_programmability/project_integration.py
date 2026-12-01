@@ -1,0 +1,120 @@
+"""Run whole-project HTTP integration on the B runner's disposable formal v1.1."""
+import argparse
+import json
+from pathlib import Path
+import runpy
+from secrets import token_hex
+import sys
+from unittest.mock import patch
+from uuid import uuid4
+
+import pyodbc
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / 'tests/stage2/orders'))
+from check_migration import check_web, run
+
+
+def http_integration(conn, name, server):
+    # The employee exercise uses actual temporary SQL logins and all HTTP writes.
+    # Stock margin isolates this flow from earlier destructive boundary fixtures.
+    run(conn, 'UPDATE dbo.Inventory SET on_hand_qty=locked_qty+100000;')
+    mobile, product = run(conn, """SELECT TOP (1) c.mobile,p.product_id
+        FROM dbo.Customer c CROSS JOIN dbo.Product p
+        WHERE c.status='ACTIVE' AND p.status='ACTIVE' AND p.product_type='SINGLE'
+          AND EXISTS(SELECT 1 FROM dbo.ProductBom b WHERE b.product_id=p.product_id)
+        ORDER BY c.customer_id,p.product_id;""")[0][0]
+    check_web(conn, server, name, mobile, product)
+    run(conn, """UPDATE dbo.EmployeeAccount SET database_user_name=login_name
+        WHERE login_name IN ('test_cashier','test_chef','test_packer','test_waiter','test_rider','test_store_manager');""")
+    print('PASS formal v1.1 employee login, all order HTTP writes and two-rider claim')
+
+    # Reuse C's real SQL-role HTTP checks with this isolated connection config.
+    # Its original fixture has exactly two settled orders; this test has more.
+    source = (ROOT / 'result/stage3/scripts/c-v11-app-smoke.py').read_text(encoding='utf-8-sig')
+    source = source.replace('r".\\SQLEXPRESS", "KFC_DB"', repr(server) + ', ' + repr(name))
+    source = source.replace("b.source_baseline='C-Stage3-Disposable'", "b.source_baseline='B-disposable-rehearsal'")
+    source = source.replace('raw[0][0] == 2', 'raw[0][0] >= 2')
+    assert 'C-Stage3-Disposable' not in source and 'r".\\SQLEXPRESS"' not in source
+    smoke = {'__name__': 'integration_smoke'}
+    exec(compile(source, 'C-v11-app-smoke-adapted-to-B-fixture', 'exec'), smoke)
+    with patch.object(smoke['db'], 'open_connection', side_effect=smoke['connect_as_user']):
+        manager = smoke['login']('test_store_manager')
+        from app.master.routes import ENTITIES
+        for entity in ENTITIES:
+            response = manager.get('/api/master/' + entity)
+            assert response.status_code == 200 and response.get_json()['code'] == ENTITIES[entity]['code']
+        label = 'Joint-' + uuid4().hex[:20]
+        token = manager.get('/api/csrf').get_json()['csrf_token']
+        path = '/api/master/category/create'
+        assert manager.post(path, json={'category_name': label}).status_code == 403
+        response = manager.post(path, json={'category_name': label}, headers={'X-CSRF-Token': token})
+        assert response.status_code == 200 and response.get_json()['ok']
+        assert run(conn, 'SELECT COUNT(*) FROM dbo.Category WHERE category_name=?;', (label,))[0][0][0] == 1
+        item = int(run(conn, 'SELECT MIN(ingredient_id) FROM dbo.Inventory;')[0][0][0])
+        before = run(conn, 'SELECT on_hand_qty FROM dbo.Inventory WHERE ingredient_id=?;', (item,))[0][0][0]
+        response = manager.post('/inventory/adjust', data={'ingredient_id': str(item), 'on_hand_delta': '1', 'reason': 'project joint test'})
+        assert response.status_code == 302
+        assert run(conn, 'SELECT on_hand_qty FROM dbo.Inventory WHERE ingredient_id=?;', (item,))[0][0][0] == before + 1
+        cashier = smoke['login']('test_cashier')
+        assert cashier.get('/api/master/category').status_code == 403
+    print('PASS real SQL master lists (nine entities), API write and CSRF, inventory HTTP adjustment, cashier denial')
+
+    from app import create_app
+    from app.common.config import DbConfig
+    app = create_app(DbConfig('ODBC Driver 18 for SQL Server', server, name, trust_server_certificate='yes'))
+    login, password = 'KFC_B_GUEST_' + uuid4().hex, 'B!7a' + token_hex(20)
+    created = False
+    try:
+        run(conn, f"CREATE LOGIN [{login}] WITH PASSWORD='{password}',CHECK_POLICY=ON;")
+        created = True
+        # cust_app is WITHOUT LOGIN. Use an independent user with its exact
+        # object grants, so the source principal and shared provisioning stay intact.
+        run(conn, f'CREATE USER [{login}] FOR LOGIN [{login}];')
+        grants = run(conn, """SELECT permission_name,OBJECT_SCHEMA_NAME(major_id),OBJECT_NAME(major_id)
+            FROM sys.database_permissions WHERE grantee_principal_id=USER_ID('cust_app')
+              AND class=1 AND minor_id=0 AND state='G';""")[0]
+        assert len(grants) == 4
+        for permission, schema, object_name in grants:
+            assert permission in ('SELECT', 'EXECUTE') and schema == 'dbo'
+            assert object_name.replace('_', '').isalnum()
+            run(conn, f'GRANT {permission} ON OBJECT::dbo.[{object_name}] TO [{login}];')
+        with patch.dict('os.environ', KFC_CUST_DB_LOGIN=login, KFC_CUST_DB_PASSWORD=password):
+            client = app.test_client()
+            catalog = client.get('/customer')
+            assert catalog.status_code == 200 and '香辣' in catalog.get_data(as_text=True)
+            mobile = '19' + str(int(uuid4().hex[:10], 16)).zfill(13)[-9:]
+            assert client.post('/customer/register', data={'mobile': mobile}).status_code == 200
+            response = client.post('/customer/order', data={'mobile': mobile, 'items': json.dumps([{'product_id': int(product), 'quantity': 1}])})
+            assert response.status_code == 200, response.get_data(as_text=True)
+            number, code = run(conn, """SELECT TOP (1) o.order_no,o.pickup_code FROM dbo.SalesOrder o
+                JOIN dbo.Customer c ON c.customer_id=o.customer_id WHERE c.mobile=? ORDER BY o.order_id DESC;""", (mobile,))[0][0]
+            result = client.post('/customer/orders', data={'mobile': mobile, 'pickup': code})
+            assert result.status_code == 200 and number in result.get_data(as_text=True)
+            other = client.post('/customer/orders', data={'mobile': '18800000000', 'pickup': code})
+            assert number not in other.get_data(as_text=True)
+            assert client.post('/customer/order', data={'mobile': mobile, 'items': '[]'}).status_code == 400
+        print('PASS real guest SQL login: catalog/register/place/lookup, wrong mobile and invalid cart')
+    finally:
+        if created:
+            run(conn, f'DROP LOGIN [{login}];')
+    print('RESULT: project HTTP integration groups=4 failed=0')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--sql-server', required=True)
+    args = parser.parse_args()
+    module = runpy.run_path(str(Path(__file__).with_name('run_b_stage3.py')))
+    entry = module['main']
+    original = entry.__globals__['check_b']
+    def check(conn, name, server):
+        original(conn, name, server)
+        http_integration(conn, name, server)
+    entry.__globals__['check_b'] = check
+    sys.argv = [sys.argv[0], '--sql-server', args.sql_server, '--verify-all', '--concurrency-v2', '--review-c']
+    entry()
+
+
+if __name__ == '__main__':
+    main()
