@@ -78,7 +78,7 @@ SELECT (SELECT COUNT(*) FROM dbo.Permission) AS permission_codes,
 
 ## 4. A 域回归（28a）
 
-**预检（不需要 27）：** B 的 `tests/stage3/b_programmability/run_b_stage3.py --verify-all` 会建一次性库、部署 `20/21b/21a/21c/22b/22c` 并调用 `28a`；A 已于 2026-11-25 跑过并归档 `result/stage3/a-28a-precheck-2026-11-25.txt`（28a 52/0、28b 8/0、28c 63/0），证据注明“域对象预检，不是正式 v1.1”。
+**历史预检（已过时）：** 2026-11-25 的 `a-28a-precheck-2026-11-25.txt` 使用 B 当时的“域对象演练”，没有正式的 27/权限升级，不能代表正式 v1.1。**当前正式入口**是 `run_stage3.sql`（含 27）或 B 更新后的 `run_b_stage3.py`；本机主库 2026-11-28 已按正式入口通过 28a 52/0、`verify_stage3` 123/0，见 `a-28a-2026-11-28.txt`、`a-verify-stage3-2026-11-28.txt`。
 
 - [x] `28a_stage3_regression.sql` 通过，收尾行 `RESULT: stage3-a-regression suites=3 pass=52 fail=0`（2026-11-28 主库实测）
 - [ ] 单独跑 `run_a_programmability.sql`，保留三条 `RESULT` 行（27/15/10）
