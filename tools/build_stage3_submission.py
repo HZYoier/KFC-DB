@@ -100,6 +100,7 @@ def main() -> int:
         ("../../../result/stage3/", "../result/"),
         ("../test-report.md", "test-report.md"),
         ("../submission-manifest.md", "submission-manifest.md"),
+        ("../../AI使用记录.md", "../AI使用记录.md"),
     ])
     copy_report(DOCS / "reports" / "c-stage3-report.md", "c-stage3-report.md", [
         ("../test-report.md", "test-report.md"),
@@ -110,7 +111,9 @@ def main() -> int:
         ("../test-report.md", "test-report.md"),
         ("../team-division.md", "team-division.md"),
         ("../submission-manifest.md", "submission-manifest.md"),
+        ("../../AI使用记录.md", "../AI使用记录.md"),
     ])
+    copy_file(ROOT / "docs" / "AI使用记录.md", out / "AI使用记录.md")
     for name in ("team-division.md", "test-report.md", "submission-manifest.md", "concurrency.md"):
         copy_file(DOCS / name, out / "report" / name)
 
