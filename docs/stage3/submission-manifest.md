@@ -57,3 +57,4 @@ A/C 的成员报告和组级报告均已落稿：[A](reports/a-stage3-report.md)
 - `result/stage3/` 的 `.txt` 保留原始字节；
 - 若老师要求单文件代码，可用 `sql/stage3/21a+21b+21c` 合并成 `procedure.sql`/`function.sql`，不要改动 SQL 内容；
 - 教学版本名写 v2.0，同时注明本仓数据库版本为 `v1.1`。
+- 可用 `python tools/build_stage3_submission.py` 按本清单生成提交目录和 zip；生成物不包含 `.demo/`、`.env` 或口令。
