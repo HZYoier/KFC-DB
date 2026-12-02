@@ -35,6 +35,7 @@
 | 补货入库事务提交/回滚/重复收货 | `result/stage3/c-integration-2026-11-28.txt`、`result/stage3/c-transaction-2026-11-18.txt` |
 | 并发实验双会话证据 | `result/stage3/a-concurrency-26a-2026-11-25-*.txt`、`result/stage3/b-26b-business-2026-11-25.txt`、`result/stage3/c-business-concurrency-2026-11-25.txt`、`result/stage3/c-concurrency-2026-11-22.txt` |
 | 合并验收汇总 | `result/stage3/a-verify-stage3-2026-11-28.txt`（A 主库 123/0）、`result/stage3/c-integration-2026-11-28.txt`（C 一次性库） |
+| 页面与终端截图 | `result/stage3/a-stage3-ui/`（登录、身份、主数据、报表、迁移、28a、123/0、26a） |
 
 原始 `.txt` 由 `.gitattributes` 标为 `-text`，不要用编辑器重写行尾。
 

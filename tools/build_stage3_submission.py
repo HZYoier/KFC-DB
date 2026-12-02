@@ -85,9 +85,32 @@ def main() -> int:
     for src in sorted(RESULT.glob("*.txt")):
         copy_file(src, out / "result" / src.name)
     copy_file(RESULT / "README.md", out / "result" / "README.md")
+    for src in sorted(RESULT.glob("*.md")):
+        copy_file(src, out / "result" / src.name)
+    if (RESULT / "a-stage3-ui").is_dir():
+        shutil.copytree(RESULT / "a-stage3-ui", out / "result" / "a-stage3-ui")
 
-    for name in ("a-stage3-report.md", "c-stage3-report.md", "阶段报告.md"):
-        copy_file(DOCS / "reports" / name, out / "report" / name)
+    def copy_report(src: Path, name: str, replacements: list[tuple[str, str]]) -> None:
+        text = src.read_text(encoding="utf-8")
+        for old, new in replacements:
+            text = text.replace(old, new)
+        (out / "report" / name).write_text(text, encoding="utf-8")
+
+    copy_report(DOCS / "reports" / "a-stage3-report.md", "a-stage3-report.md", [
+        ("../../../result/stage3/", "../result/"),
+        ("../test-report.md", "test-report.md"),
+        ("../submission-manifest.md", "submission-manifest.md"),
+    ])
+    copy_report(DOCS / "reports" / "c-stage3-report.md", "c-stage3-report.md", [
+        ("../test-report.md", "test-report.md"),
+        ("../concurrency.md", "concurrency.md"),
+    ])
+    copy_report(DOCS / "reports" / "阶段报告.md", "阶段报告.md", [
+        ("../../../result/stage3/", "../result/"),
+        ("../test-report.md", "test-report.md"),
+        ("../team-division.md", "team-division.md"),
+        ("../submission-manifest.md", "submission-manifest.md"),
+    ])
     for name in ("team-division.md", "test-report.md", "submission-manifest.md", "concurrency.md"):
         copy_file(DOCS / name, out / "report" / name)
 
