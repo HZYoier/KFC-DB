@@ -49,7 +49,7 @@
 5. **组内分工**：[team-division.md](team-division.md)；
 6. **证据索引**：[测试报告](test-report.md) 与 `result/stage3/README.md`。
 
-C 的成员报告在 [reports/c-stage3-report.md](reports/c-stage3-report.md)；A 的成员报告和组级报告在收口阶段补齐。B 的个人报告及配图已按 B 的回执撤回，提交时以 [B 正式收尾](../../result/stage3/b-closeout-2026-11-28.md) 替代，不引用已删除的 `b-stage3-report.md`。
+A/C 的成员报告和组级报告均已落稿：[A](reports/a-stage3-report.md)、[C](reports/c-stage3-report.md)、[组级阶段报告](reports/阶段报告.md)。B 的个人报告及配图已按 B 的回执撤回，提交时以 [B 正式收尾](../../result/stage3/b-closeout-2026-11-28.md) 替代，不引用已删除的 `b-stage3-report.md`。
 
 ## 5. 打包注意
 
