@@ -1,0 +1,57 @@
+成员 C · 新版顾客端复核 · 2026-12-03
+应用与 SQL 来源：9f90f7f
+环境：SQL Server 2025 Express，正式 v1.1 一次性库，Flask + Edge
+
+[首轮差异]
+旧版三张顾客图对应 v1.0 单页表单；当前路径拆为手机号入口、商品菜单和订单查询。
+首轮新图的入口卡片和订单操作区底部被截断。早期七套应用运行在受限环境中，
+订单基线连接遇到 ODBC 08001，已在允许访问本机数据库的环境复跑。
+
+[修正清单]
+以原始种子再建一次性库，重新进行注册、选套餐、下单、最近订单和取消。
+调整 Edge 截图高度，复核页面底部、金额、订单状态和取消按钮均可见。
+第三阶段报告引用五张新图，第二阶段原始实验图补充当前报告入口。
+
+[终轮输出摘录]
+
+sql/stage2/regression.sql（v1.0）
+RESULT: regression files=4 expected_pass=38 fail=0 (13a 10 + 13b 5 + 13b 8 + 13c 15)
+sql/stage2/regression.sql（v1.1）
+RESULT: regression files=4 expected_pass=38 fail=0 (13a 10 + 13b 5 + 13b 8 + 13c 15)
+sql/stage3/verify_stage3.sql
+RESULT: stage3-regression suites=10 pass=123 fail=0 (28a 52 + 28b 8 + 28c 63)
+
+tests/stage2/run-all.ps1
+=== common ===
+RESULT: pass=18 fail=0 skip=0 total=18
+=== auth ===
+RESULT: pass=10 fail=0 skip=0 total=10
+=== master ===
+RESULT: pass=36 fail=0 skip=0 total=36
+=== orders ===
+RESULT: pass=20 fail=0 skip=0 total=20
+=== inventory ===
+RESULT: pass=12 fail=0 skip=0 total=12
+=== customer ===
+RESULT: pass=12 fail=0 skip=0 total=12
+=== api ===
+RESULT: pass=12 fail=0 skip=0 total=12
+RESULT: run-all files=7 failed=0
+
+tests/stage3/b_programmability/project_integration.py --sql-server '.\SQLEXPRESS'
+PASS real guest SQL login: combo and extra child, current status, verified cancel and inventory release
+RESULT: project HTTP integration groups=4 failed=0
+PASS isolated database removed
+
+result/stage3/c-stage3-ui/capture_customer.py
+127.0.0.1 - - [03/Dec/2026 21:11:41] "POST /customer/order HTTP/1.1" 303 -
+127.0.0.1 - - [03/Dec/2026 21:11:41] "GET /customer/menu HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:11:41] "GET /customer/orders HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:11:41] "POST /customer/orders/cancel HTTP/1.1" 200 -
+PASS Edge entry, cart JavaScript, receipt, recent orders and cancel for EEB84A663C634253B56C8A470157AD8B
+PASS SQL order status=CANCELLED; inventory lock released for 5 ingredients
+RESULT: customer browser screenshots=5 fail=0
+
+disposable_db_id|trancount
+----------------|---------
+NULL|0

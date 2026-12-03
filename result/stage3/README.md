@@ -15,7 +15,8 @@
 | [c-business-concurrency-2026-11-25.txt](c-business-concurrency-2026-11-25.txt) | 真实订单和补货的等待、反向死锁、同序加锁、锁图及 B 并发复跑 | C 四模式各三轮 12/0，B 三模式各三轮 9/0 |
 | [c-integration-2026-11-28.txt](c-integration-2026-11-28.txt) | 原始同日种子、正式 v1.1、一键验收、应用和 C 并发复核 | 两版各 38/0，三域 123/0，七套 118/0，C 业务并发 12/0 |
 | [c-b-handoff-2026-11-28.txt](c-b-handoff-2026-11-28.txt) | 在 `33de726` 复核 B 正式入口、权限与 C 并发回执 | 两版各 38/0，B 专项 21/0、业务并发 9/0，C 死锁对照 6 轮，合并 123/0 |
-| [C 第三阶段截图与复跑说明](c-stage3-ui/README.md) | 库存调整、审计、补货量和访问拒绝四张页面图，附 SQL 验收与并发两张实测摘录 | 六张截图，正式 v1.1 的三域 123/0、25c 提交 18/0 |
+| [C 第三阶段截图与复跑说明](c-stage3-ui/README.md) | 四张库存页面图、两张 SQL 验收及并发摘录、五张新版顾客端流程图 | 11 张截图，覆盖库存、验收、并发和新版顾客端 |
+| [c-customer-ui-2026-12-03.txt](c-customer-ui-2026-12-03.txt) | 正式 v1.1 上重走顾客入口、选餐、下单、最近订单和取消，另跑真实顾客 SQL 登录联调 | 两版 SQL 各 38/0，合并 123/0，七套应用 120/0，项目 HTTP 联调四组通过 |
 
 ## B 正式交接
 
@@ -72,6 +73,7 @@ b529913eada83be3a9fbb5eb5715b96c525463618a7bbeac0cf433375e934e89  result/stage3/
 2a7c996541fc12175758ef5c9aeeadba68660cb07fa8aa2d701fb82ce78cd4f8  tests/stage3/run-all.ps1
 99b3fa2e00bc0a05912b827c5df0bc0b1bd1f146c683d808a4f30b8dd03cb8b2  result/stage3/c-b-handoff-2026-11-28.txt
 33c49e30d462c12de78a51733875b5bc0699dd20356d9637cb20d07eca182bed  result/stage3/c-report-verification-2026-12-02.txt
+3fe873385b211f767cdd67790b29668e25d50695b6abb6d93e8f39f1997a9655  c-customer-ui-2026-12-03.txt
 ```
 
 ## 历史证据

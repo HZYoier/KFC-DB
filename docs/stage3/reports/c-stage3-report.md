@@ -77,7 +77,7 @@
 | 提交 | 采购 10 kg，先收 4 kg，再收 6 kg。采购单 `APPROVED → PARTIALLY_RECEIVED → CLOSED`，库存 100 → 104 → 110 kg | 核对采购明细、库存、流水及审计，关闭后重复收货被拒绝 |
 | 回滚 | 第一次收 4 kg 后再尝试收 7 kg，剩余待收 6 kg | 同时检查错误 50000 与超收文案。外层事务回滚后，测试原料、库存、建议、采购、流水和审计均无残留 |
 
-`run_stage3.sql` 在同一事务中依次执行 `20 → 21b → 21a → 21c → 22b → 22c → 27`，自检通过后写 v1.1 标记。`verify_stage3.sql` 串联 A/B/C 三域。`tests/stage3/run-all.ps1` 将三域 SQL 与两套应用测试合并检查。12 月 2 日从原始种子重新部署后，C 域通过 63 条，三域通过 123 条，补货提交路径另行通过 18 条。
+`run_stage3.sql` 在同一事务中依次执行 `20 → 21b → 11b_customer_cancel_order → 21a → 21c → 22b → 22c → 27`，恢复 `cust_app` 的取消过程权限，自检通过后写 v1.1 标记。`verify_stage3.sql` 串联 A/B/C 三域。`tests/stage3/run-all.ps1` 将三域 SQL 与两套应用测试合并检查。12 月 2 日从原始种子重新部署后，C 域通过 63 条，三域通过 123 条，补货提交路径另行通过 18 条。
 
 ![图 5 正式权限、C 域分项与三域验收摘录](../../../result/stage3/c-stage3-ui/c-stage3-ui-05-validation.png)
 
@@ -107,7 +107,35 @@
 
 [并发分析](../concurrency.md) · [包含死锁图的原始证据](../../../result/stage3/c-business-concurrency-2026-11-25.txt) · [B 与 C 的交叉复核](../../../result/stage3/c-b-handoff-2026-11-28.txt)
 
-## 6. 问题与复盘
+## 6. 新版顾客端操作与验收
+
+12 月 3 日以 `9f90f7f` 重建正式 v1.1 一次性库。Edge 通过本机 Flask 实例运行实际 HTML、CSS 和 JavaScript，页面使用 `cust_app` 执行顾客过程。图中手机号、订单号和取餐码均来自本轮测试数据。 [截图复跑](../../../result/stage3/c-stage3-ui/README.md)
+
+### 6.1 手机号入口与菜单
+
+首次顾客通过手机号注册，已有档案可继续点餐。菜单从数据库加载商品、展示价和套餐明细。实机点击双人分享餐的 `+` 后，结算栏显示已选 1 份、参考金额 ¥45.00。
+
+![图 7 新版手机号入口](../../../result/stage3/c-stage3-ui/c-stage3-ui-07-customer-entry.png)
+
+![图 8 选择套餐后的菜单和参考金额](../../../result/stage3/c-stage3-ui/c-stage3-ui-08-customer-menu.png)
+
+### 6.2 下单回执与订单状态
+
+提交后返回菜单，回执显示实际订单号、取餐码与订单金额 ¥45.00。点击「查我的订单」后，同一浏览器显示该手机号的最近订单和当前状态；也可展开「用取餐码查单」，按手机号和取餐码定位订单。
+
+![图 9 下单成功后的订单回执](../../../result/stage3/c-stage3-ui/c-stage3-ui-09-customer-receipt.png)
+
+![图 10 最近订单的待付款状态和取消入口](../../../result/stage3/c-stage3-ui/c-stage3-ui-10-customer-recent-orders.png)
+
+### 6.3 取消与库存核对
+
+点击「取消订单」后，同一订单显示「已取消」，取消按钮消失。SQL 核对订单状态为 `CANCELLED`，5 种原料各有一笔锁定和一笔释放流水，锁定量净变化均为 0。另用真实顾客 SQL 登录复跑 HTTP 联调，验证同一套餐及额外单点、取餐码查单、取消重试及库存释放。
+
+![图 11 取消后的订单状态](../../../result/stage3/c-stage3-ui/c-stage3-ui-11-customer-cancelled.png)
+
+本轮顾客应用测试 12/0，七套应用测试 120/0，项目 HTTP 联调 4 组全过；两版 SQL 回归各 38/0，三域合并 123/0。 [12 月 3 日复核输出](../../../result/stage3/c-customer-ui-2026-12-03.txt)
+
+## 7. 问题与复盘
 
 | 问题 | 处理 |
 | --- | --- |
@@ -116,4 +144,4 @@
 | 同日种子让销售断言无法构造倒置边界 | A 修订断言后，直接用原始种子复跑通过 |
 | 页面结果需要与 SQL 对账 | 以截图说明操作结果，以原始输出和死锁图复核断言 |
 
-截图用的一次性库在取证后清理。复跑先按证据索引部署 v1.1，再运行合并验收和 25c 提交路径。 [证据总索引](../../../result/stage3/README.md)
+截图用的一次性库均在取证后清理。按证据索引部署正式 v1.1，再根据取证目标运行库存与并发步骤或新版顾客端步骤。 [证据总索引](../../../result/stage3/README.md) · [截图复跑](../../../result/stage3/c-stage3-ui/README.md)
