@@ -87,8 +87,9 @@ def main() -> int:
     copy_file(RESULT / "README.md", out / "result" / "README.md")
     for src in sorted(RESULT.glob("*.md")):
         copy_file(src, out / "result" / src.name)
-    if (RESULT / "a-stage3-ui").is_dir():
-        shutil.copytree(RESULT / "a-stage3-ui", out / "result" / "a-stage3-ui")
+    for image_dir in ("a-stage3-ui", "b-report-draft-2026-12-02", "c-stage3-ui"):
+        if (RESULT / image_dir).is_dir():
+            shutil.copytree(RESULT / image_dir, out / "result" / image_dir)
 
     def copy_report(src: Path, name: str, replacements: list[tuple[str, str]]) -> None:
         text = src.read_text(encoding="utf-8")
@@ -102,7 +103,13 @@ def main() -> int:
         ("../submission-manifest.md", "submission-manifest.md"),
         ("../../AI使用记录.md", "../AI使用记录.md"),
     ])
+    copy_report(DOCS / "reports" / "b-stage3-report.md", "b-stage3-report.md", [
+        ("../../../result/stage3/", "../result/"),
+        ("../../../sql/stage3/", "../code/"),
+    ])
     copy_report(DOCS / "reports" / "c-stage3-report.md", "c-stage3-report.md", [
+        ("../../../result/stage3/", "../result/"),
+        ("../../../sql/stage3/", "../code/"),
         ("../test-report.md", "test-report.md"),
         ("../concurrency.md", "concurrency.md"),
     ])
