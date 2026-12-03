@@ -385,12 +385,6 @@ BEGIN
         )
             THROW 52109, 'Every product must exist and be active with a valid type.', 1;
         IF EXISTS (
-            SELECT 1 FROM @items AS parent
-            JOIN dbo.ComboComponent AS cc WITH (HOLDLOCK) ON cc.combo_product_id = parent.product_id
-            JOIN @items AS child ON child.product_id = cc.child_product_id
-        )
-            THROW 52110, 'Submit only the combo parent, never its child in the same payload.', 1;
-        IF EXISTS (
             SELECT 1 FROM @items AS i JOIN dbo.Product AS p WITH (HOLDLOCK) ON p.product_id = i.product_id
             WHERE (p.product_type = 'SINGLE' AND NOT EXISTS (
                 SELECT 1 FROM dbo.ProductBom AS b WITH (HOLDLOCK) WHERE b.product_id = p.product_id))

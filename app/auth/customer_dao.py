@@ -1,4 +1,4 @@
-"""顾客端 DAO：只经 `cust_app` 调用契约 §1 的三个过程。
+"""顾客端 DAO：只经 `cust_app` 调用契约 §1 的顾客过程。
 
 顾客端没有员工身份；数据库用户 `cust_app` 由 `12_permissions.sql` 创建，
 这里只绑定参数，不读基表，也不调用任何员工过程。
@@ -53,5 +53,13 @@ def list_orders(session, mobile: str, pickup_code: str):
     return query_procedure(
         session,
         "sp_customer_list_orders",
+        [p_varchar(mobile, 20), p_varchar(pickup_code, 20)],
+    )
+
+
+def cancel_order(session, mobile: str, pickup_code: str):
+    execute_procedure(
+        session,
+        "sp_customer_cancel_order",
         [p_varchar(mobile, 20), p_varchar(pickup_code, 20)],
     )

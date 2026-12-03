@@ -251,7 +251,7 @@ sqlcmd -S "localhost\MSSQLSERVER2" -E -N o -C -f 65001 -b -I -i "sql/stage2/regr
 - 第二步在**一个外层事务**里串 `11a → 11b → 11c → 12`，任一步失败整体回滚，库仍是 v0.1（预检码 `53500`–`53503`）。
 - 第三步必须在提交后跑，按 `SchemaVersion('v1.0')` 取批次号，期望 **38 条**（`13a` 10 + `13b` 5 + `13b` 8 + `13c` 15）。
 - 应用侧：复制 `config.example.env` 为 `.env` 填本机实例名，`python run.py` 启动；本机演示可直接跑 `start_demo.cmd`（Windows）或 `./start_demo.sh`（Git Bash）。它会检测 SQL Server 实例与 `KFC_DB`，缺库时按 `sql/stage1/run_all.sql → capture_baseline → run_migration` 建到 v1.0，再启动应用并打开浏览器；`--check` 只检测、`--no-bootstrap` 禁止自动建库、`--server` 指定实例。若仓库本地存在被忽略的 `.demo/cust_app.txt`，启动器会加载顾客端共享凭据，`/customer` 可直接演示（下单卡片显示商品名称、展示价与套餐内容，查单返回订单商品摘要）；没有该文件时顾客端按设计 fail closed。它不会安装 SQL Server 实例，也不会替员工设口令。员工必须用**自己的数据库登录**（管理员按 `sql/stage2/provision_employee.template.ps1` 建），操作步骤见[操作手册](docs/stage2/user-manual.md)。
-- 测试汇总入口：`powershell -ExecutionPolicy Bypass -File tests/stage2/run-all.ps1`（默认 `conda run -n py_env3.11`，可用 `-CondaEnv` 或 `-Python` 改；没有 conda 的环境按 `tests/stage2/{common,auth,master,orders,inventory,customer,api}` 各自的 `run_*` 入口跑，见 OI-17）。七套的期望是 **118/0**、汇总行 `RESULT: run-all files=7 failed=0`。
+- 测试汇总入口：`powershell -ExecutionPolicy Bypass -File tests/stage2/run-all.ps1`（默认 `conda run -n py_env3.11`，可用 `-CondaEnv` 或 `-Python` 改；没有 conda 的环境按 `tests/stage2/{common,auth,master,orders,inventory,customer,api}` 各自的 `run_*` 入口跑，见 OI-17）。七套的期望是 **120/0**、汇总行 `RESULT: run-all files=7 failed=0`。
 
 迁移协议与回滚细则见[迁移指南](docs/stage2/migration-guide.md)；A 域的实测结果见[第二阶段 A 报告](docs/stage2/reports/a-stage2-report.md)。
 

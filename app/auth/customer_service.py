@@ -31,7 +31,7 @@ def _session():
     return {"db_login": login, "db_password": password}
 
 
-def _mobile(value) -> str:
+def validate_mobile(value) -> str:
     text = (value or "").strip()
     if not _MOBILE.fullmatch(text):
         raise AppError("E_INPUT")
@@ -106,12 +106,16 @@ def list_products(take=100):
 
 
 def register(mobile):
-    return customer_dao.register(_session(), _mobile(mobile))
+    return customer_dao.register(_session(), validate_mobile(mobile))
 
 
 def place_order(mobile, items):
-    return customer_dao.place_order(_session(), _mobile(mobile), _items(items))
+    return customer_dao.place_order(_session(), validate_mobile(mobile), _items(items))
 
 
 def list_orders(mobile, pickup_code):
-    return customer_dao.list_orders(_session(), _mobile(mobile), _pickup(pickup_code))
+    return customer_dao.list_orders(_session(), validate_mobile(mobile), _pickup(pickup_code))
+
+
+def cancel_order(mobile, pickup_code):
+    customer_dao.cancel_order(_session(), validate_mobile(mobile), _pickup(pickup_code))

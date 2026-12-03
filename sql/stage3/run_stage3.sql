@@ -56,11 +56,16 @@ SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 :r sql/stage3/20_schema_v1_1.sql
 :r sql/stage3/21b_order_programmability.sql
+:r sql/stage2/11b_customer_cancel_order.sql
 :r sql/stage3/21a_master_programmability.sql
 :r sql/stage3/21c_inventory_programmability.sql
 :r sql/stage3/22b_order_triggers.sql
 :r sql/stage3/22c_inventory_triggers.sql
 :r sql/stage3/27_permissions.sql
+
+-- A database upgraded from the original v1.0 only has the four original customer grants.
+GRANT EXECUTE ON dbo.sp_customer_cancel_order TO cust_app;
+GO
 
 -- ---------------------------------------------------------------------------
 -- 3. 事务内只读检查：对象、列、权限计数、触发器

@@ -27,7 +27,7 @@
 | `KFC_DB_QUERY_TIMEOUT` | 查询超时秒数，默认 30 |
 | `KFC_SECRET_KEY` | 会话签名密钥。不填则每次启动现生成一把，**重启后要重新登录**；演示环境请填固定值 |
 | `KFC_DB_TRUSTED_CONNECTION` | 仅本机冒烟用 Windows 信任连接。**演示环境必须 `no`**：此时 `USER_NAME()` 是 `dbo`，映射不到 `EmployeeAccount`，所有员工过程都会按「操作人未映射」拒绝 |
-| `KFC_CUST_DB_LOGIN` / `KFC_CUST_DB_PASSWORD` | 顾客自助页专用：映射到 `cust_app` 的 SQL 登录与口令。两项缺一，`/customer` 一律报「系统暂时无法完成操作」——故意 fail closed，不借用员工会话也不回退部署账户 |
+| `KFC_CUST_DB_LOGIN` / `KFC_CUST_DB_PASSWORD` | 顾客自助页专用：映射到 `cust_app` 的 SQL 登录与口令。两项缺一，注册、读取菜单、下单和查单会提示「系统暂时无法完成操作」 |
 
 ### 1.3 启动
 
@@ -61,7 +61,12 @@ sqlcmd -S localhost -E -C -f 65001 -b -I -i sql/stage2/regression.sql
 
 每位员工必须**用自己的数据库登录**连接：员工侧过程一律按 `USER_NAME()` 映射 `EmployeeAccount`（要求 `ACTIVE`，多数还要求岗位匹配），共用部署账户会让所有过程落到 `51004`。员工侧库登录由管理员按 `sql/stage2/provision_employee.template.ps1` 建，口令不入仓库。
 
-顾客端另走一条路：`/customer` 不读员工会话，每个请求都从 `KFC_CUST_DB_LOGIN` / `KFC_CUST_DB_PASSWORD` 取 `cust_app` 凭据；`cust_app` 只有四个顾客过程的 `EXECUTE`（建档、下单、查单、商品目录），没有角色、没有登录名映射，缺凭据时直接失败而不是退回部署账户。
+顾客端从 `KFC_CUST_DB_LOGIN` / `KFC_CUST_DB_PASSWORD` 取专用数据库连接凭据。`cust_app` 只获得五个顾客过程的 `EXECUTE`（建档、下单、查单、商品目录、取消），没有员工角色。
+
+已部署的演示库更新顾客端时，在 SSMS 中选中应用实际连接的数据库，再更新以下两个存储过程。
+
+1. 更新下单过程。v1.0 执行 [11b](../../sql/stage2/11b_order_migration.sql) 中 `CREATE OR ALTER PROCEDURE dbo.sp_customer_place_order` 所在批次。v1.1 执行 [21b](../../sql/stage3/21b_order_programmability.sql) 中 `ALTER PROCEDURE dbo.sp_customer_place_order` 所在批次。两个批次都到各自的 `GO` 为止。
+2. 执行 [顾客取消过程](../../sql/stage2/11b_customer_cancel_order.sql)，然后运行 `GRANT EXECUTE ON dbo.sp_customer_cancel_order TO cust_app;`。如果演示账户映射到另一个受限数据库用户，也将同一过程的 `EXECUTE` 授给该用户。
 
 ## 2. 登录与退出
 
@@ -177,17 +182,15 @@ sqlcmd -S localhost -E -C -f 65001 -b -I -i sql/stage2/regression.sql
 
 ## 7. 顾客端
 
-入口 `/customer`，**不需要员工登录**（登录页也给了一个「顾客自助」链接）。三个表单：
+从登录页点「顾客自助」，或直接打开 `/customer`。顾客按下面三步操作。
 
-| 表单 | 填什么 | 规则 |
-| --- | --- | --- |
-| 建档 | 11 位手机号 | 固定 `GUEST`、初始 0 分、默认等级；**重复手机号不报错**——返回既有 `customer_id` 且 `is_new = 0`，不覆盖类型、等级、积分与状态 |
-| 下单 | 手机号 + 商品条目（每行 `商品ID 数量`，也可贴 JSON 数组） | 只开放自取（`PICKUP`）；条目 1–100 条、同一商品不能重复出现；成功返回订单号与 20 位十六进制取餐码 |
-| 查单 | 手机号 + 取餐码 | 双要素都对上才返回；订单头含商品摘要 `items_text`（如「香辣鸡腿堡×1」），不返回逐行明细、单价或员工资料；查不到提示「没有匹配的订单」 |
+1. **开始点餐**（`/customer`）输入 11 位手机号。已有档案点「继续点餐」，首次使用点「注册顾客」。首次注册建立 `GUEST` 档案，初始积分为 0；已登记的手机号重复注册会沿用原档案。
+2. **点餐菜单**（`/customer/menu`）用商品旁的加减按钮调整份数。套餐和额外单点的同款商品可以一起买，额外单点按单品计价。提交自取单后仍在菜单页，可查看订单号、取餐码和订单金额，也可以继续点餐。
+3. **查我的订单**（`/customer/orders`）输入手机号可查看本浏览器下过或核对过的最近订单，最新的排在前面。换浏览器时，可以展开「用取餐码查单」，用手机号和 20 位取餐码找回单笔。结果显示当前状态，可点「刷新状态」跟进制作和取餐。待付款时可点「取消订单」，取消后系统会释放该单锁定的库存。已付款订单如需取消，请联系门店。
 
-- 顾客页面不向顾客暴露价格计算、角色或父明细字段；下单卡片会显示 `sp_customer_list_products` 返回的商品名称、展示价与套餐内容（直接子项及数量），页面只展示、不重算。
+- 商品卡片显示 `sp_customer_list_products` 返回的名称、展示价与套餐内容。页面按份数估算金额，订单金额以存储过程返回的结果为准。
 - 页面提示里的订单号与取餐码请顾客自己保存，不要发到公开渠道。
-- 权限：四个顾客过程只有 `cust_app` 有 `EXECUTE`（`12_permissions.sql` 在四个过程齐备时授予），员工角色没有这些过程的权限；`cust_app` 凭据缺失时页面直接失败，不借用员工会话。
+- 权限：`cust_app` 获得建档、点餐、查单、商品目录和取消订单五个顾客过程的 `EXECUTE`。自助取消时，数据库用手机号和取餐码核对订单归属与付款状态。
 - 种子演示：手机号 `13900000001`，取餐码 `AFA86346930A4306A31A`，查到 `B-SEED-PICKUP-001`；种子顾客不是登录账号，不需要口令。
 
 ## 8. 常见问题
@@ -207,12 +210,12 @@ sqlcmd -S localhost -E -C -f 65001 -b -I -i sql/stage2/regression.sql
 
 | 入口 | 期望 | 说明 |
 | --- | --- | --- |
-| `powershell -ExecutionPolicy Bypass -File tests/stage2/run-all.ps1 -Python .venv\Scripts\python.exe` | `RESULT: run-all files=7 failed=0`（118 条） | 七套汇总；可用 `-Python` 或 `$env:KFC_DB_PYTHON` 指定解释器 |
+| `powershell -ExecutionPolicy Bypass -File tests/stage2/run-all.ps1 -Python .venv\Scripts\python.exe` | `RESULT: run-all files=7 failed=0`（120 条） | 七套汇总；可用 `-Python` 或 `$env:KFC_DB_PYTHON` 指定解释器 |
 | `tests/stage2/auth/run_auth_tests.py` | 10 PASS | 登录、会话、守卫 |
 | `tests/stage2/master/run_master_tests.py` | 36 PASS | 主数据域，假连接不连库 |
 | `tests/stage2/orders/run_tests.py` | 20 PASS | 订单域，需 `--sql-server` |
 | `tests/stage2/inventory/run_inventory_tests.py` | 12 PASS | 库存域 |
-| `tests/stage2/customer/run_customer_tests.py` | 10 PASS | 顾客端三层，假连接 |
+| `tests/stage2/customer/run_customer_tests.py` | 12 PASS | 顾客端三层，假连接 |
 | `tests/stage2/api/run_api_tests.py` | 12 PASS | A 域 `/api/master`：列表、元数据、CSRF、错误体 |
 | `tests/stage2/common/run_common_tests.py` | 18 PASS | 共享访问层：多结果集顺序、空集占位、错误冒泡、驱动池 |
 | `sql/stage2/regression.sql` | 38 条（13a 10 + 13b 5 + 13b 8 + 13c 15） | 迁移提交后跑 |

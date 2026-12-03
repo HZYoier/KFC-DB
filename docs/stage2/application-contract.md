@@ -73,9 +73,9 @@ dbo.sp_customer_place_order
 
 约束：
 
-1. `@items_json` 与 `sp_create_order` **完全同构**：`[{"product_id":<整数>,"quantity":<整数>}, ...]`。非空数组；每项只允许这两个整数字段；重复顶层商品、套餐父项与其子项同时提交、带价格或 `item_role` 一律拒绝（沿用 `52104`–`52110` 的判据与顺序）。
+1. `@items_json` 与 `sp_create_order` 的字段相同：`[{"product_id":<整数>,"quantity":<整数>}, ...]`。非空数组；每项只允许这两个整数字段；拒绝重复顶层商品、价格和 `item_role`。顾客端同时点套餐和其中某款单品时，单品作为额外购买的 `SELLABLE` 行，套餐中的同款商品另写零价 `COMPONENT` 行。
 2. 顾客必须存在且 `ACTIVE`；**不自动建档**（2026-10-21 定），页面先调 §1.2。理由：建档与下单是两个动作，合并后 A 侧的默认等级判据要在两条路径上各实现一次，日后改规则必有一处漏改。手机号未建档时返回 `53001`，由页面引导建档。
-3. 商品必须 `ACTIVE`、类型合法、BOM 或套餐组成完整可制作（`52109`、`52110` 及 BOM 检查同口径）。
+3. 商品必须 `ACTIVE`、类型合法、BOM 或套餐组成完整可制作（`52109`、`52111`、`52112`）。
 4. **库存（规则文本 2026-10-24 B 定，2026-10-27 合入）**：在同一外层事务内校验顾客与商品后，调用 A 唯一的 `fn_get_effective_product_price` 取成交价与促销命中，写订单头、`SELLABLE` 父项及 `COMPONENT` 快照（组件数量已含套餐份数、组件零价，不由调用方提供）；随后调用 C 的 `sp_lock_order_inventory @order_id`，**不调用**有员工身份守卫的 `sp_create_order`，B 也不直接更新 `Inventory`。C 按本单「`SELLABLE` 单品 + `COMPONENT` 子项」各自的 BOM 汇总原料需求（套餐父项不再展开一次），检查不存在本单既有 `LOCK`/`RELEASE`/`CONSUME`、拒绝无制作行/缺 BOM/非正用量，以 `UPDLOCK, HOLDLOCK` 锁住所有涉及库存行并要求 `on_hand_qty − locked_qty ≥ required_qty`。成功仅增加 `locked_qty`，**不减** `on_hand_qty`，逐原料写 `LOCK` 流水（`on_hand_delta = 0`、`locked_delta = required_qty`、`reference_type = 'ORDER'`、`reference_id = 本 order_id`）。同一批库存的竞争必须在持锁后校验，不能「先看页面可售量、插单后直接锁」。C 现有锁库过程没有岗位守卫，B 的专用过程可经 `dbo` 所有权链内部调用，但 **`cust_app` 对该过程不得有直接 `EXECUTE`**。
 5. 金额：总额仅对 `SELLABLE` 做高精度 `SUM(quantity × unit_price)`，检查可表示范围后写 `DECIMAL(10,2)`，**不得对组件重复计价**。成交价取 `fn_get_effective_product_price` 同一口径，按当下价写进订单明细快照；不在本过程重算促销规则。
 6. `@order_no` 由服务端生成，**非 NULL 即拒**（`53000`）：它不是让浏览器决定订单凭据的入口。长度上限对齐 `SalesOrder.order_no VARCHAR(50)`。单号在订单提交成功后随结果返回。
@@ -115,7 +115,7 @@ dbo.sp_customer_list_orders
 
 - 错误码（**2026-10-21 C 定**）：新增 `530xx` 段，与 A 域 `510xx`、B 域 `52xxx`、C 域 `50000` 分开——`53000` 参数非法、`53001` 顾客不存在、`53002` 顾客已停用。C 已按源码复核段位：A 域过程 `04` 恰为 `51000–51005`、B 域 `05` 全 `52xxx`、C 域过程 `06` 统一 `50000`；`511xx` / `519xx` 仅见 `10c` / `10a` 断言脚本，不是业务码；`09c` / `09d` 的部署期守卫码同为 `510xx`，不进应用调用路径，映射按「产生错误的对象」适用。
 - 应用层映射（按计划 §6.3 的九类，**2026-10-21 C 定**）：`53000 → E_INPUT`、`53001 → E_NOTFOUND`、`53002 → E_RULE`，与 §6.3 对 `51001` / `51002` 的口径一致。取餐码撞号产生的 `2627` / `2601` 按 §6.3 既有口径映射为 `E_CONFLICT`（不是新码）。`53002` 仍保留给「顾客已停用」的写路径（下单时顾客 `status ≠ 'ACTIVE'`）；查单路径不抛它，见 §1.4 约束 3。
-- 授权（**2026-10-21 C 定**）：`cust_app` 只持有 §1.2–§1.4 与 §1.8 四个顾客过程的 `EXECUTE`，显式 GRANT、不建角色。C 在 `12_permissions.sql` 落地，越权验收断言为 `EXECUTE AS USER = 'cust_app'` 直调员工过程与基表 SELECT 均须 **229**。
+- 授权：`cust_app` 只持有 §1.2–§1.4、§1.8 和 §1.9 五个顾客过程的 `EXECUTE`，由 `12_permissions.sql` 显式授权。越权验收断言为 `EXECUTE AS USER = 'cust_app'` 直调员工过程与基表 SELECT 均须 **229**。
 - 部署侧：§6.1 要求连接串 `pooling=False`，顾客连接不得与员工连接共用池。**2026-11-06 A 已落实**：`app/common/db.py::open_connection` 每次连接前把 `pyodbc.pooling` 置 False（pyodbc 只有模块级开关，没有 per-connection 参数），员工与顾客两类连接都从这一个入口出，见 OI-16。
 
 ### 1.6 待决项（2026-11-06 已清空，§1 冻结）
@@ -209,6 +209,12 @@ sp_customer_list_products(@take INT = 100)
 - `13c-7` 的 `cust_app` 边界从“三个过程”改为“四个过程”，直调员工过程/基表仍须 `229`。
 
 它不改变 §1.4 的查单双要素，也不建立顾客登录；`cust_app` 仍是共享非身份账户。
+
+### 1.9 顾客取消待付款订单（2026-12-03）
+
+`sp_customer_cancel_order @mobile VARCHAR(20), @pickup_code VARCHAR(20)` 由 `cust_app` 调用，参数格式沿用 §1.4，写入成功后页面重新查询订单状态。该过程没有结果集。无匹配订单返回 `53001`，已付款或不可取消的状态返回 `53002`。
+
+数据库在持有订单更新锁时核对待付款状态及支付记录，释放该单锁定库存、标记已取消并作废待生效积分。同一笔已取消订单再次提交时直接成功。顾客登录只多获得这个顾客过程的 `EXECUTE`，员工取消退款和库存过程的授权维持原有规则。
 
 ## 2. 其余域接口
 

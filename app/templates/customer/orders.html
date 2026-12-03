@@ -1,0 +1,57 @@
+{% extends "customer/layout.html" %}
+{% block title %}查我的订单{% endblock %}
+{% block content %}
+{% set states = {'PENDING_PAYMENT':'待付款','PAID':'已付款','IN_PRODUCTION':'制作中','READY_FOR_PICKUP':'待取餐','PICKED_UP':'已完成（已取餐）','CANCELLED':'已取消','READY_FOR_DELIVERY':'待配送','DELIVERING':'配送中','COMPLETED':'已完成（已送达）'} %}
+<h1 class="lookup-heading">查我的订单</h1>
+<section class="panel lookup">
+  <form method="post" action="{{ url_for('auth.customer_list_orders') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="lookup-mobile">手机号</label>
+    <input id="lookup-mobile" name="mobile" type="tel" inputmode="numeric"
+           value="{{ mobile }}" pattern="[0-9]{11}" maxlength="11" required>
+    <p>可查看本浏览器下过或用取餐码核对过的最近订单。</p>
+    <details{% if pickup %} open{% endif %}>
+      <summary>用取餐码查单</summary>
+      <label for="pickup">取餐码</label>
+      <input id="pickup" name="pickup" value="{{ pickup }}" pattern="[0-9a-fA-F]{20}"
+             maxlength="20" placeholder="留空查看最近订单">
+    </details>
+    <div class="actions">
+      <button type="submit">查询订单</button>
+      {% if pickup %}<button type="submit" name="view" value="history" class="secondary" formnovalidate>查看最近订单</button>{% endif %}
+      <a href="{{ url_for('auth.customer_menu') }}">返回点餐</a>
+    </div>
+  </form>
+</section>
+{% if orders is defined %}
+  {% if history and orders %}<h2 class="lookup-heading">最近订单（{{ orders|length }} 笔）</h2>{% endif %}
+  {% for order in orders %}
+  <article class="panel result" aria-label="订单详情">
+    <h2>当前状态 <span class="order-status">{{ states.get(order.order_status, order.order_status) }}</span></h2>
+    <dl><div><dt>订单号</dt><dd>{{ order.order_no }}</dd></div>
+        <div><dt>商品</dt><dd>{{ order.items_text or "—" }}</dd></div>
+        <div><dt>金额</dt><dd>¥{{ order.total_amount }}</dd></div>
+        <div><dt>取餐码</dt><dd>{{ order.pickup_code }}</dd></div>
+        <div><dt>下单时间</dt><dd>{{ order.ordered_at }}</dd></div></dl>
+    <form class="actions" method="post" action="{{ url_for('auth.customer_list_orders') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="mobile" value="{{ mobile }}">
+      <input type="hidden" name="pickup" value="{{ order.pickup_code }}">
+      {% if history %}<input type="hidden" name="view" value="history">{% endif %}
+      <button type="submit" class="secondary">刷新状态</button>
+      {% if order.order_status == 'PENDING_PAYMENT' %}
+      <button type="submit" class="cancel-order"
+              formaction="{{ url_for('auth.customer_cancel_order') }}">取消订单</button>
+      {% endif %}
+    </form>
+    {% if order.order_status == 'PENDING_PAYMENT' %}
+    <p class="footnote">取消后需重新下单。</p>
+    {% elif order.order_status in ('PAID', 'IN_PRODUCTION', 'READY_FOR_PICKUP') %}
+    <p class="footnote">已付款订单如需取消，请联系门店。</p>
+    {% endif %}
+  </article>
+  {% else %}
+    <p class="notice">{% if history %}这个手机号在本浏览器暂无订单。你可以打开「用取餐码查单」找回一笔订单。{% else %}没有匹配的订单，请核对手机号和取餐码。{% endif %}</p>
+  {% endfor %}
+{% endif %}
+{% endblock %}

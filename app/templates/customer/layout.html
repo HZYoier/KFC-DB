@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}顾客自助{% endblock %} · KFC-DB</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='customer.css') }}">
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <header class="site-bar">
+    <div class="bar-content">
+      <a class="brand" href="{{ url_for('auth.customer_home') }}">KFC-DB <span>顾客自助</span></a>
+      <nav aria-label="顾客导航">
+        {% if mobile %}<a href="{{ url_for('auth.customer_menu') }}">点餐菜单</a>{% endif %}
+        <a href="{{ url_for('auth.customer_list_orders') }}">查我的订单</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    {% if error %}<p class="notice error" role="alert">{{ error }}{% if hint %}。{{ hint }}{% endif %}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

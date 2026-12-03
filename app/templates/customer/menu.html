@@ -1,0 +1,51 @@
+{% extends "customer/layout.html" %}
+{% block title %}点餐菜单{% endblock %}
+{% block scripts %}{% if products %}
+  <script defer src="{{ url_for('static', filename='customer-menu.js') }}"></script>
+{% endif %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>点餐菜单</h1><p>门店自取 · 下单后请到收银台付款</p></div>
+  <a href="{{ url_for('auth.customer_home') }}">更换手机号</a>
+</div>
+{% if recent %}
+<section class="panel receipt" aria-label="最近下单">
+  <h2>下单成功</h2>
+  <dl><div><dt>订单号</dt><dd>{{ recent.order_no }}</dd></div>
+      <div><dt>取餐码</dt><dd>{{ recent.pickup_code }}</dd></div>
+      <div><dt>订单金额</dt><dd>¥{{ recent.total_amount }}</dd></div></dl>
+  <div class="actions">
+    <a class="button" href="{{ url_for('auth.customer_list_orders', latest=1) }}">查看这笔订单</a>
+    <a class="button secondary" href="#menu">继续点餐</a>
+  </div>
+</section>
+{% endif %}
+{% if products %}
+<form id="menu" class="menu" method="post" action="{{ url_for('auth.customer_order') }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="product-grid">
+    {% for product in products %}
+    <article class="panel product">
+      <h2>{{ product.product_name }}</h2>
+      {% if product.combo_contents %}<p>{{ product.combo_contents }}</p>{% endif %}
+      <div class="product-footer">
+        <strong>¥{{ product.effective_price }}</strong>
+        <div class="quantity">
+          <button type="button" data-change="-1" aria-label="减少{{ product.product_name }}">−</button>
+          <input name="qty_{{ product.product_id }}" type="number" min="0" max="2147483647" step="1"
+                 value="{{ quantities.get(product.product_id|string, '0') }}" data-price="{{ product.effective_price }}"
+                 aria-label="{{ product.product_name }}份数" inputmode="numeric">
+          <button type="button" data-change="1" aria-label="增加{{ product.product_name }}">+</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="checkout">
+    <div><strong id="cart-summary" aria-live="polite">选择商品和份数</strong>
+         <p>展示价供参考，折扣和总额以下单结果为准。</p></div>
+    <button type="submit">提交订单</button>
+  </div>
+</form>
+{% elif not error %}<p class="panel">今天暂无可售商品。</p>{% endif %}
+{% endblock %}

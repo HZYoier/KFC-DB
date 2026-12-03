@@ -1,6 +1,5 @@
 """Run whole-project HTTP integration on the B runner's disposable formal v1.1."""
 import argparse
-import json
 from pathlib import Path
 import runpy
 from secrets import token_hex
@@ -74,27 +73,53 @@ def http_integration(conn, name, server):
         grants = run(conn, """SELECT permission_name,OBJECT_SCHEMA_NAME(major_id),OBJECT_NAME(major_id)
             FROM sys.database_permissions WHERE grantee_principal_id=USER_ID('cust_app')
               AND class=1 AND minor_id=0 AND state='G';""")[0]
-        assert len(grants) == 4
+        assert len(grants) == 5
         for permission, schema, object_name in grants:
             assert permission in ('SELECT', 'EXECUTE') and schema == 'dbo'
             assert object_name.replace('_', '').isalnum()
             run(conn, f'GRANT {permission} ON OBJECT::dbo.[{object_name}] TO [{login}];')
         with patch.dict('os.environ', KFC_CUST_DB_LOGIN=login, KFC_CUST_DB_PASSWORD=password):
             client = app.test_client()
-            catalog = client.get('/customer')
-            assert catalog.status_code == 200 and '香辣' in catalog.get_data(as_text=True)
+            assert client.get('/customer').status_code == 200
+            with client.session_transaction() as state:
+                csrf = state['customer_csrf']
             mobile = '19' + str(int(uuid4().hex[:10], 16)).zfill(13)[-9:]
-            assert client.post('/customer/register', data={'mobile': mobile}).status_code == 200
-            response = client.post('/customer/order', data={'mobile': mobile, 'items': json.dumps([{'product_id': int(product), 'quantity': 1}])})
+            catalog = client.post('/customer/register', data={'mobile': mobile, 'csrf': csrf}, follow_redirects=True)
+            assert catalog.status_code == 200 and '香辣' in catalog.get_data(as_text=True)
+            combo, child = run(conn, """SELECT TOP (1) cc.combo_product_id,cc.child_product_id
+                FROM dbo.ComboComponent cc JOIN dbo.Product p ON p.product_id=cc.combo_product_id
+                WHERE p.status='ACTIVE' ORDER BY cc.combo_product_id,cc.child_product_id;""")[0][0]
+            response = client.post('/customer/order', data={
+                'csrf': csrf, f'qty_{combo}': '1', f'qty_{child}': '2',
+            }, follow_redirects=True)
             assert response.status_code == 200, response.get_data(as_text=True)
-            number, code = run(conn, """SELECT TOP (1) o.order_no,o.pickup_code FROM dbo.SalesOrder o
+            assert response.request.path == '/customer/menu' and '下单成功' in response.get_data(as_text=True)
+            order_id, number, code = run(conn, """SELECT TOP (1) o.order_id,o.order_no,o.pickup_code FROM dbo.SalesOrder o
                 JOIN dbo.Customer c ON c.customer_id=o.customer_id WHERE c.mobile=? ORDER BY o.order_id DESC;""", (mobile,))[0][0]
-            result = client.post('/customer/orders', data={'mobile': mobile, 'pickup': code})
+            extra = run(conn, """SELECT item_role,quantity FROM dbo.SalesOrderItem
+                WHERE order_id=? AND product_id=? ORDER BY item_role;""", (order_id, child))[0]
+            assert [row[0] for row in extra] == ['COMPONENT', 'SELLABLE'] and extra[1][1] == 2
+            latest = client.get('/customer/orders?latest=1')
+            assert latest.status_code == 200
+            assert all(value in latest.get_data(as_text=True) for value in (number, '当前状态', '待付款', '取消订单'))
+            result = client.post('/customer/orders', data={'mobile': mobile, 'pickup': code, 'csrf': csrf})
             assert result.status_code == 200 and number in result.get_data(as_text=True)
-            other = client.post('/customer/orders', data={'mobile': '18800000000', 'pickup': code})
+            other = client.post('/customer/orders', data={'mobile': '18800000000', 'pickup': code, 'csrf': csrf})
             assert number not in other.get_data(as_text=True)
-            assert client.post('/customer/order', data={'mobile': mobile, 'items': '[]'}).status_code == 400
-        print('PASS real guest SQL login: catalog/register/place/lookup, wrong mobile and invalid cart')
+            credentials = {'mobile': mobile, 'pickup': code}
+            assert client.post('/customer/orders/cancel', data=credentials).status_code == 403
+            assert client.post('/customer/orders/cancel', data={
+                **credentials, 'csrf': csrf, 'mobile': '18800000000',
+            }).status_code == 404
+            for _ in range(2):
+                cancelled = client.post('/customer/orders/cancel', data={**credentials, 'csrf': csrf})
+                assert cancelled.status_code == 200 and '已取消' in cancelled.get_data(as_text=True)
+            movements = run(conn, """SELECT ingredient_id, SUM(locked_delta), COUNT(*)
+                FROM dbo.InventoryMovement WHERE reference_type='ORDER' AND reference_id=?
+                GROUP BY ingredient_id;""", (order_id,))[0]
+            assert movements and all(balance == 0 and count == 2 for _, balance, count in movements)
+            assert client.post('/customer/order', data={'csrf': csrf}).status_code == 400
+        print('PASS real guest SQL login: combo and extra child, current status, verified cancel and inventory release')
     finally:
         if created:
             run(conn, f'DROP LOGIN [{login}];')
