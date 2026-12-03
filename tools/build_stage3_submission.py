@@ -81,6 +81,8 @@ def main() -> int:
         copy_file(STAGE_SQL / name, out / "code" / name)
     for name in ("20_schema_v1_1.sql", "27_permissions.sql", "run_stage3.sql", "verify_stage3.sql"):
         copy_file(STAGE_SQL / name, out / "code" / name)
+    for src in sorted(STAGE_SQL.glob("*.sql")):
+        copy_file(src, out / "code" / src.name)
 
     for src in sorted(RESULT.glob("*.txt")):
         copy_file(src, out / "result" / src.name)
@@ -112,6 +114,7 @@ def main() -> int:
         ("../../../sql/stage3/", "../code/"),
         ("../test-report.md", "test-report.md"),
         ("../concurrency.md", "concurrency.md"),
+        ("../../库存权限数据字典.md", "../库存权限数据字典.md"),
     ])
     copy_report(DOCS / "reports" / "阶段报告.md", "阶段报告.md", [
         ("../../../result/stage3/", "../result/"),
@@ -121,6 +124,7 @@ def main() -> int:
         ("../../AI使用记录.md", "../AI使用记录.md"),
     ])
     copy_file(ROOT / "docs" / "AI使用记录.md", out / "AI使用记录.md")
+    copy_file(ROOT / "docs" / "库存权限数据字典.md", out / "库存权限数据字典.md")
     for name in ("team-division.md", "test-report.md", "submission-manifest.md", "concurrency.md"):
         copy_file(DOCS / name, out / "report" / name)
 
