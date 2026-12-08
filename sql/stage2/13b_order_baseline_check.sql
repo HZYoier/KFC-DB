@@ -19,6 +19,14 @@ DECLARE @b13_tables TABLE (id INT PRIMARY KEY, name SYSNAME, columns_expected IN
 INSERT @b13_tables VALUES (1,N'SalesOrder',15),(2,N'SalesOrderItem',10),
     (3,N'Payment',11),(4,N'Delivery',8),(5,N'PointLedger',9);
 
+DECLARE @b13_address BIT = CASE WHEN COL_LENGTH(N'dbo.SalesOrder', N'delivery_address') IS NOT NULL THEN 1 ELSE 0 END;
+IF @b13_address = 1 AND NOT EXISTS (
+    SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.SalesOrder')
+    AND name = N'delivery_address' AND system_type_id = TYPE_ID(N'nvarchar')
+    AND max_length = 400 AND is_nullable = 1
+)
+    THROW 51961, N'13b: delivery address column shape mismatch.', 1;
+
 DECLARE @b13_v11 BIT = CASE WHEN EXISTS (
     SELECT 1 FROM dbo.SchemaVersion WHERE version_code = N'v1.1'
 ) THEN 1 ELSE 0 END;
@@ -42,11 +50,13 @@ BEGIN
     SET @b13_snapshot = N'dbo.' + QUOTENAME(N'Baseline_' + @b13_name);
     IF (SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID(@b13_source, N'U'))
            <> @b13_expected + CASE WHEN @b13_v11 = 1 AND @b13_i = 2 THEN 2 ELSE 0 END
+              + CASE WHEN @b13_address = 1 AND @b13_i = 1 THEN 1 ELSE 0 END
        OR (SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID(@b13_snapshot, N'U')) <> @b13_expected + 1
        OR EXISTS (
            SELECT name, system_type_id, max_length, precision, scale, is_nullable
            FROM sys.columns WHERE object_id = OBJECT_ID(@b13_source, N'U')
              AND NOT (@b13_v11 = 1 AND @b13_i = 2 AND name IN (N'discount_rate',N'discount_amount'))
+             AND NOT (@b13_address = 1 AND @b13_i = 1 AND name = N'delivery_address')
            EXCEPT
            SELECT name, system_type_id, max_length, precision, scale, is_nullable
            FROM sys.columns WHERE object_id = OBJECT_ID(@b13_snapshot, N'U') AND name <> N'batch_id'
@@ -63,6 +73,7 @@ BEGIN
             ELSE QUOTENAME(name) END
         FROM sys.columns WHERE object_id = OBJECT_ID(@b13_source, N'U')
           AND NOT (@b13_v11 = 1 AND @b13_i = 2 AND name IN (N'discount_rate',N'discount_amount'))
+          AND NOT (@b13_address = 1 AND @b13_i = 1 AND name = N'delivery_address')
         ORDER BY column_id FOR XML PATH(''), TYPE
     ).value('.', 'nvarchar(max)'), 1, 1, N'');
     SET @b13_sql = N'SELECT @bad = CASE WHEN '

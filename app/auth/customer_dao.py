@@ -32,7 +32,7 @@ def register(session, mobile: str):
     )
 
 
-def place_order(session, mobile: str, items_json: str):
+def place_order(session, mobile: str, items_json: str, method="PICKUP", address=None):
     # B 的 §1.3 过程要求 @order_no/@pickup_code/@ordered_at 为空，由过程生成；
     # 这里显式绑 None，不把默认值交给驱动猜。
     return execute_procedure(
@@ -41,11 +41,11 @@ def place_order(session, mobile: str, items_json: str):
         [
             p_varchar(mobile, 20),
             p_nvarchar(items_json, 0),
-            p_varchar("PICKUP", 20),
+            p_varchar(method, 20),
             p_varchar(None, 20),
             p_varchar(None, 50),
             p_datetime(None),
-        ],
+        ] + ([p_nvarchar(address, 200)] if address is not None else []),
     )
 
 
@@ -53,7 +53,7 @@ def list_orders(session, mobile: str, pickup_code: str):
     return query_procedure(
         session,
         "sp_customer_list_orders",
-        [p_varchar(mobile, 20), p_varchar(pickup_code, 20)],
+        [p_varchar(mobile, 20), p_varchar(pickup_code, 32)],
     )
 
 
@@ -61,5 +61,5 @@ def cancel_order(session, mobile: str, pickup_code: str):
     execute_procedure(
         session,
         "sp_customer_cancel_order",
-        [p_varchar(mobile, 20), p_varchar(pickup_code, 20)],
+        [p_varchar(mobile, 20), p_varchar(pickup_code, 32)],
     )

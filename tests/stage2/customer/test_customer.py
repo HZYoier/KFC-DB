@@ -84,6 +84,18 @@ class CustomerServiceTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         dao.assert_not_called()
 
+    def test_13_stock_shortage_explains_retry_and_preserves_quantities(self):
+        self.enter()
+        error = AppError("E_RULE", sql_number=50000,
+                         raw_message="sp_lock_order_inventory：可用库存不足，拒绝锁库并回滚订单创建。")
+        with patch.object(customer_service, "place_order", side_effect=error):
+            response = self.post("/customer/order", {"qty_1": "5"})
+        body = response.get_data(as_text=True)
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("门店可售库存不足，请减少商品份数或换选其他商品后再提交。", body)
+        self.assertIn('value="5"', body)
+        self.assertNotIn("sp_lock_order_inventory", body)
+
     def test_05_place_order_normalizes_line_items_and_renders_result(self):
         self.enter()
         with patch(

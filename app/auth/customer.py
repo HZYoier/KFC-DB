@@ -43,8 +43,10 @@ def _lookup_history(mobile):
     mobile = customer_service.validate_mobile(mobile)
     pickups = [pickup for phone, pickup in session.get("customer_order_history", []) if phone == mobile]
     recent = session.get("customer_last_order")
-    if recent and mobile == session.get("customer_mobile") and recent["pickup_code"] not in pickups:
-        pickups.append(recent["pickup_code"])
+    if recent and mobile == session.get("customer_mobile"):
+        code = recent["pickup_code"] or recent["order_no"]
+        if code not in pickups:
+            pickups.append(code)
     orders = [
         order
         for pickup in pickups[:_RECENT_ORDER_LIMIT]
@@ -57,6 +59,8 @@ def _menu(mobile, *, error=None, quantities=None):
     status = error.http_status if error else 200
     message = error.user_message if error else None
     hint = "这个手机号还没有顾客档案，请先返回入口注册。" if error and error.sql_number == 53001 else None
+    if error and error.sql_number == 50000 and "sp_lock_order_inventory：可用库存不足" in (error.raw_message or ""):
+        message = "门店可售库存不足，请减少商品份数或换选其他商品后再提交。"
     try:
         products = customer_service.list_products()
     except AppError as err:
@@ -66,13 +70,17 @@ def _menu(mobile, *, error=None, quantities=None):
             message = err.user_message
     return _customer_page(
         "menu", mobile=mobile, products=products, error=message, hint=hint,
+        fulfillment=session.get("customer_fulfillment", "PICKUP"),
+        address=session.get("customer_delivery_address", ""),
         quantities=quantities or {}, recent=session.get("customer_last_order") if not error else None,
     ), status
 
 
 @bp.get("/customer")
 def customer_home():
-    return _customer_page("index", mobile=session.get("customer_mobile", ""))
+    return _customer_page("index", mobile=session.get("customer_mobile", ""),
+                          fulfillment=session.get("customer_fulfillment", "PICKUP"),
+                          address=session.get("customer_delivery_address", ""))
 
 
 @bp.post("/customer/continue")
@@ -87,14 +95,24 @@ def customer_register():
 
 def _enter(*, register):
     mobile = request.form.get("mobile", "")
+    method = request.form.get("fulfillment", "PICKUP")
+    address = request.form.get("delivery_address", "")
     try:
         _require_token()
         mobile = customer_service.validate_mobile(mobile)
+        method, validated_address = customer_service.validate_fulfillment(method, address)
         if register and not customer_service.register(mobile):
             raise AppError("E_INTERNAL")
     except AppError as err:
-        return _customer_page("index", mobile=mobile, error=err.user_message), err.http_status
+        hint = "外送订单请填写有效的配送地址，最多 200 字。" if method == "DELIVERY" else None
+        return _customer_page("index", mobile=mobile, fulfillment=method, address=address,
+                              error=err.user_message, hint=hint), err.http_status
     _select_mobile(mobile)
+    session["customer_fulfillment"] = method
+    if validated_address is None:
+        session.pop("customer_delivery_address", None)
+    else:
+        session["customer_delivery_address"] = validated_address
     return redirect(url_for("auth.customer_menu"), code=303)
 
 
@@ -125,16 +143,23 @@ def customer_order():
                 raise AppError("E_INPUT")
             quantities[product_id] = quantity
         items = "\n".join(f"{pid} {qty}" for pid, qty in quantities.items() if int(qty))
-        rows = customer_service.place_order(mobile, items)
+        if session.get("customer_fulfillment") == "DELIVERY":
+            rows = customer_service.place_order(
+                mobile, items, "DELIVERY", session.get("customer_delivery_address", ""),
+            )
+        else:
+            rows = customer_service.place_order(mobile, items)
     except AppError as err:
         return _menu(mobile, error=err, quantities=quantities)
     if not rows:
         return _menu(mobile, error=AppError("E_INTERNAL"), quantities=quantities)
     order = rows[0]
     session["customer_last_order"] = {
-        key: str(order[key]) for key in ("order_no", "pickup_code", "total_amount")
+        "order_no": str(order["order_no"]),
+        "pickup_code": order["pickup_code"],
+        "total_amount": str(order["total_amount"]),
     }
-    _remember_order(mobile, str(order["pickup_code"]))
+    _remember_order(mobile, order["pickup_code"] or order["order_no"])
     return redirect(url_for("auth.customer_menu"), code=303)
 
 
@@ -147,7 +172,8 @@ def customer_list_orders():
         if request.form.get("view") != "history":
             pickup = request.form.get("pickup", "")
     elif request.args.get("latest") == "1" and session.get("customer_last_order") and mobile:
-        pickup = session["customer_last_order"]["pickup_code"]
+        recent = session["customer_last_order"]
+        pickup = recent["pickup_code"] or recent["order_no"]
     elif not mobile:
         return _customer_page("orders", mobile=mobile, pickup=pickup)
     try:
@@ -157,7 +183,7 @@ def customer_list_orders():
             return _order_result(mobile, "", _lookup_history(mobile), history=True)
         rows = customer_service.list_orders(mobile, pickup)
         for order in rows:
-            _remember_order(mobile.strip(), order["pickup_code"])
+            _remember_order(mobile.strip(), order["pickup_code"] or order["order_no"])
     except AppError as err:
         return _customer_page("orders", mobile=mobile, pickup=pickup, error=err.user_message), err.http_status
     return _order_result(mobile, pickup, rows)

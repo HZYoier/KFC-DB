@@ -133,7 +133,7 @@ GRANT EXECUTE ON dbo.sp_start_production TO role_chef;
 GRANT SELECT ON dbo.v_kitchen_queue      TO role_chef;
 GO
 GRANT EXECUTE ON dbo.sp_finish_production TO role_packer;
-GRANT EXECUTE ON dbo.sp_pick_up_order     TO role_packer;
+GRANT EXECUTE ON dbo.sp_pick_up_order     TO role_waiter;
 GO
 GRANT EXECUTE ON dbo.sp_pick_up_delivery TO role_rider;
 GRANT EXECUTE ON dbo.sp_confirm_delivery TO role_rider;

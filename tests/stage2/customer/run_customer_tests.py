@@ -6,7 +6,7 @@ import sys
 import unittest
 from pathlib import Path
 
-EXPECTED = 12
+EXPECTED = 13
 
 
 def main() -> int:

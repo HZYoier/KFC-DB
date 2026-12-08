@@ -172,7 +172,7 @@ def check_b(conn, name, server):
     passed('both order paths allocate a rounding residual beyond one line')
 
     prepare(employee, amount, 'PICKUP')
-    with as_user(conn, 'test_packer'):
+    with as_user(conn, 'test_waiter'):
         run(conn, 'EXEC dbo.sp_pick_up_order ?;', (employee,))
     assert rows("SELECT order_status FROM dbo.SalesOrder WHERE order_id=?;", employee) == [('PICKED_UP',)]
     passed('actual pickup and its completion trigger')

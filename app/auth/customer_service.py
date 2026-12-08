@@ -16,7 +16,7 @@ from app.auth import customer_dao
 from app.common.errors import AppError
 
 _MOBILE = re.compile(r"^[0-9]{11}$")
-_PICKUP = re.compile(r"^[0-9A-F]{20}$")
+_PICKUP = re.compile(r"^(?:[0-9A-F]{20}|[0-9A-F]{32})$")
 _MAX_ITEMS = 100
 _MAX_PRODUCT_ID = 2**63 - 1
 _MAX_QUANTITY = 2**31 - 1
@@ -109,8 +109,18 @@ def register(mobile):
     return customer_dao.register(_session(), validate_mobile(mobile))
 
 
-def place_order(mobile, items):
-    return customer_dao.place_order(_session(), validate_mobile(mobile), _items(items))
+def validate_fulfillment(method, address):
+    address = address.strip()
+    if method == "PICKUP":
+        return method, None
+    if method != "DELIVERY" or not address or len(address.encode("utf-16-le")) > 400:
+        raise AppError("E_INPUT")
+    return method, address
+
+
+def place_order(mobile, items, method="PICKUP", address=""):
+    method, address = validate_fulfillment(method, address)
+    return customer_dao.place_order(_session(), validate_mobile(mobile), _items(items), method, address)
 
 
 def list_orders(mobile, pickup_code):

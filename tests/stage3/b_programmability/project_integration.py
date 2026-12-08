@@ -11,7 +11,7 @@ import pyodbc
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tests/stage2/orders'))
-from check_migration import check_web, run
+from check_migration import as_user, check_web, run
 
 
 def http_integration(conn, name, server):
@@ -89,6 +89,8 @@ def http_integration(conn, name, server):
             combo, child = run(conn, """SELECT TOP (1) cc.combo_product_id,cc.child_product_id
                 FROM dbo.ComboComponent cc JOIN dbo.Product p ON p.product_id=cc.combo_product_id
                 WHERE p.status='ACTIVE' ORDER BY cc.combo_product_id,cc.child_product_id;""")[0][0]
+            shortage = client.post('/customer/order', data={'csrf': csrf, f'qty_{child}': '200000'})
+            assert shortage.status_code == 409 and '门店可售库存不足' in shortage.get_data(as_text=True)
             response = client.post('/customer/order', data={
                 'csrf': csrf, f'qty_{combo}': '1', f'qty_{child}': '2',
             }, follow_redirects=True)
@@ -119,6 +121,43 @@ def http_integration(conn, name, server):
                 GROUP BY ingredient_id;""", (order_id,))[0]
             assert movements and all(balance == 0 and count == 2 for _, balance, count in movements)
             assert client.post('/customer/order', data={'csrf': csrf}).status_code == 400
+            delivery = {'mobile': mobile, 'csrf': csrf, 'fulfillment': 'DELIVERY'}
+            assert client.post('/customer/continue', data=delivery).status_code == 400
+            address = '演示路 12 号'
+            assert client.post('/customer/continue', data={
+                **delivery, 'delivery_address': address,
+            }).status_code == 303
+            receipt = client.post('/customer/order', data={
+                'csrf': csrf, f'qty_{child}': '1',
+            }, follow_redirects=True)
+            assert receipt.status_code == 200 and '下单成功' in receipt.get_data(as_text=True)
+            delivery_id, delivery_no, total, pickup, stored_address = run(conn, """SELECT TOP (1)
+                o.order_id, o.order_no, o.total_amount, o.pickup_code, o.delivery_address
+                FROM dbo.SalesOrder o JOIN dbo.Customer c ON c.customer_id=o.customer_id
+                WHERE c.mobile=? AND o.fulfillment_method='DELIVERY' ORDER BY o.order_id DESC;""", (mobile,))[0][0]
+            assert stored_address == address and pickup is None
+            query = {'mobile': mobile, 'pickup': delivery_no, 'csrf': csrf}
+            def customer_sees(text):
+                assert text in client.post('/customer/orders', data=query).get_data(as_text=True)
+            customer_sees('待付款')
+            with as_user(conn, 'test_cashier'):
+                run(conn, "EXEC dbo.sp_pay_order ?, 'CASH', ?, NULL;", (delivery_id, total))
+            with as_user(conn, 'test_chef'):
+                run(conn, 'EXEC dbo.sp_start_production ?;', (delivery_id,))
+            with as_user(conn, 'test_packer'):
+                run(conn, 'EXEC dbo.sp_finish_production ?;', (delivery_id,))
+            customer_sees('待配送')
+            rider_id = run(conn, "SELECT employee_id FROM dbo.EmployeeAccount WHERE database_user_name='test_rider';")[0][0][0]
+            with as_user(conn, 'test_rider'):
+                assert delivery_id in [row[1] for row in run(conn, 'EXEC dbo.sp_list_deliveries_available_for_pickup;')[0]]
+                run(conn, 'EXEC dbo.sp_pick_up_delivery ?, ?;', (delivery_id, rider_id))
+                assigned = run(conn, 'EXEC dbo.sp_list_my_deliveries;')[0]
+                assert any(row[1] == delivery_id and row[-1] == address for row in assigned)
+            customer_sees('配送中')
+            with as_user(conn, 'test_rider'):
+                run(conn, 'EXEC dbo.sp_confirm_delivery ?;', (delivery_id,))
+            customer_sees('已完成（已送达）')
+        print('PASS customer delivery: address required, order tracked, assigned rider sees address and completes delivery')
         print('PASS real guest SQL login: combo and extra child, current status, verified cancel and inventory release')
     finally:
         if created:

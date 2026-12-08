@@ -209,7 +209,7 @@ BEGIN TRY
     EXEC dbo.sp_finish_production @order_id = @pickup_id;
     REVERT;
     SET @impersonated = 0;
-    EXECUTE AS USER = 'test_packer';
+    EXECUTE AS USER = 'test_waiter';
     SET @impersonated = 1;
     EXEC dbo.sp_pick_up_order @order_id = @pickup_id;
     REVERT;

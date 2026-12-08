@@ -60,7 +60,7 @@ def kitchen_queue(session):
 
 def pickup_board(session):
     require_employee_session(session)
-    return db.query(session, """SELECT order_no, pickup_code, order_status
+    return db.query(session, """SELECT order_id, order_no, pickup_code, order_status
         FROM dbo.v_pickup_board ORDER BY ordered_at, order_no""")
 
 

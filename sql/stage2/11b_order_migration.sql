@@ -1,3 +1,7 @@
+IF COL_LENGTH(N'dbo.SalesOrder', N'delivery_address') IS NULL
+    ALTER TABLE dbo.SalesOrder ADD delivery_address NVARCHAR(200) NULL;
+GO
+
 -- B migration: eight new procedures, no schema rewrites or role grants.
 -- The migration caller owns the outer transaction. Business procedures execute later.
 SET ANSI_NULLS ON;
@@ -103,7 +107,7 @@ BEGIN
         THROW 52100, 'This operation requires a current active employee in the required job.', 1;
     IF @take IS NULL OR @take NOT BETWEEN 1 AND 200
         THROW 52901, 'take must be between 1 and 200.', 1;
-    SELECT TOP (@take) d.delivery_id, o.order_id, o.order_no, d.delivery_status, d.picked_up_at
+    SELECT TOP (@take) d.delivery_id, o.order_id, o.order_no, d.delivery_status, d.picked_up_at, o.delivery_address
     FROM dbo.Delivery d JOIN dbo.SalesOrder o ON o.order_id = d.order_id
     WHERE d.rider_employee_id = @actor AND d.delivery_status = 'DELIVERING'
     ORDER BY d.picked_up_at, d.delivery_id;
@@ -132,7 +136,8 @@ GO
 -- Same item validation and snapshot rules as stage 1 sp_create_order; no employee impersonation.
 CREATE OR ALTER PROCEDURE dbo.sp_customer_place_order
     @mobile VARCHAR(20), @items_json NVARCHAR(MAX), @fulfillment_method VARCHAR(20) = 'PICKUP',
-    @pickup_code VARCHAR(20) = NULL, @order_no VARCHAR(50) = NULL, @ordered_at DATETIME2(0) = NULL
+    @pickup_code VARCHAR(20) = NULL, @order_no VARCHAR(50) = NULL, @ordered_at DATETIME2(0) = NULL,
+    @delivery_address NVARCHAR(4000) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -146,8 +151,11 @@ BEGIN
     SET NUMERIC_ROUNDABORT OFF;
     DECLARE @entry_trancount INT = @@TRANCOUNT, @customer_id BIGINT, @customer_status VARCHAR(20);
     SET @mobile = LTRIM(RTRIM(@mobile));
+    SET @delivery_address = NULLIF(LTRIM(RTRIM(@delivery_address)), N'');
     IF @mobile IS NULL OR LEN(@mobile) <> 11 OR @mobile COLLATE Latin1_General_100_BIN2 LIKE '%[^0-9]%'
-       OR @fulfillment_method IS NULL OR @fulfillment_method COLLATE Latin1_General_100_BIN2 <> 'PICKUP'
+       OR @fulfillment_method IS NULL OR @fulfillment_method COLLATE Latin1_General_100_BIN2 NOT IN ('PICKUP','DELIVERY')
+       OR (@fulfillment_method = 'DELIVERY' AND (@delivery_address IS NULL OR DATALENGTH(@delivery_address) NOT BETWEEN 2 AND 400))
+       OR (@fulfillment_method = 'PICKUP' AND @delivery_address IS NOT NULL)
        OR @order_no IS NOT NULL OR @pickup_code IS NOT NULL OR @ordered_at IS NOT NULL
         THROW 53000, 'Invalid customer order parameters.', 1;
     BEGIN TRY
@@ -219,9 +227,10 @@ BEGIN
 
         DECLARE @effective_at DATETIME2(0) = SYSDATETIME(), @order_id BIGINT;
         SET @order_no = UPPER(REPLACE(CONVERT(VARCHAR(36), NEWID()), '-', ''));
-        SET @pickup_code = UPPER(LEFT(REPLACE(CONVERT(VARCHAR(36), NEWID()), '-', ''), 20));
-        INSERT dbo.SalesOrder (order_no, customer_id, fulfillment_method, pickup_code, ordered_at)
-        VALUES (@order_no, @customer_id, @fulfillment_method, @pickup_code, @effective_at);
+        SET @pickup_code = CASE WHEN @fulfillment_method = 'PICKUP'
+            THEN UPPER(LEFT(REPLACE(CONVERT(VARCHAR(36), NEWID()), '-', ''), 20)) END;
+        INSERT dbo.SalesOrder (order_no, customer_id, fulfillment_method, pickup_code, ordered_at, delivery_address)
+        VALUES (@order_no, @customer_id, @fulfillment_method, @pickup_code, @effective_at, @delivery_address);
         SET @order_id = CONVERT(BIGINT, SCOPE_IDENTITY());
         DECLARE @parents TABLE (order_item_id BIGINT NOT NULL, product_id BIGINT NOT NULL, quantity INT NOT NULL);
         INSERT dbo.SalesOrderItem (order_id, product_id, parent_order_item_id, item_role, quantity, unit_price, promotion_id)
@@ -262,17 +271,17 @@ END;
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_customer_list_orders
-    @mobile VARCHAR(20), @pickup_code VARCHAR(20)
+    @mobile VARCHAR(20), @pickup_code VARCHAR(32)
 AS
 BEGIN
     SET NOCOUNT ON;
     SET @mobile = LTRIM(RTRIM(@mobile));
     SET @pickup_code = UPPER(LTRIM(RTRIM(@pickup_code)));
     IF @mobile IS NULL OR LEN(@mobile) <> 11 OR @mobile COLLATE Latin1_General_100_BIN2 LIKE '%[^0-9]%'
-       OR @pickup_code IS NULL OR LEN(@pickup_code) <> 20 OR @pickup_code COLLATE Latin1_General_100_BIN2 LIKE '%[^0-9A-F]%'
+       OR @pickup_code IS NULL OR LEN(@pickup_code) NOT IN (20,32) OR @pickup_code COLLATE Latin1_General_100_BIN2 LIKE '%[^0-9A-F]%'
         THROW 53000, 'A valid mobile number and pickup code are required.', 1;
     SELECT o.order_id, o.order_no, o.order_status, o.fulfillment_method, o.total_amount,
-        o.ordered_at, o.pickup_code,
+        o.ordered_at, o.pickup_code, o.delivery_address,
         items_text = (
             SELECT STRING_AGG(
                        CONCAT(p.product_name, N'×', CONVERT(NVARCHAR(20), i.quantity)),
@@ -285,8 +294,9 @@ BEGIN
               AND i.quantity > 0
         )
     FROM dbo.SalesOrder o JOIN dbo.Customer c ON c.customer_id = o.customer_id
-    WHERE c.mobile = @mobile AND c.status = 'ACTIVE' AND o.fulfillment_method = 'PICKUP'
-        AND o.pickup_code = @pickup_code
+    WHERE c.mobile = @mobile AND c.status = 'ACTIVE'
+        AND ((LEN(@pickup_code) = 20 AND o.fulfillment_method = 'PICKUP' AND o.pickup_code = @pickup_code)
+          OR (LEN(@pickup_code) = 32 AND o.fulfillment_method = 'DELIVERY' AND o.order_no = @pickup_code))
     ORDER BY o.ordered_at DESC, o.order_id DESC;
 END;
 GO

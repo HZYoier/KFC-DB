@@ -63,10 +63,13 @@ sqlcmd -S localhost -E -C -f 65001 -b -I -i sql/stage2/regression.sql
 
 顾客端从 `KFC_CUST_DB_LOGIN` / `KFC_CUST_DB_PASSWORD` 取专用数据库连接凭据。`cust_app` 只获得五个顾客过程的 `EXECUTE`（建档、下单、查单、商品目录、取消），没有员工角色。
 
-已部署的演示库更新顾客端时，在 SSMS 中选中应用实际连接的数据库，再更新以下两个存储过程。
+已有 v1.0 或 v1.1 数据库可用管理员的 Windows 身份运行更新脚本。把实例名和库名改成应用实际连接的值，更新后重启应用。
 
-1. 更新下单过程。v1.0 执行 [11b](../../sql/stage2/11b_order_migration.sql) 中 `CREATE OR ALTER PROCEDURE dbo.sp_customer_place_order` 所在批次。v1.1 执行 [21b](../../sql/stage3/21b_order_programmability.sql) 中 `ALTER PROCEDURE dbo.sp_customer_place_order` 所在批次。两个批次都到各自的 `GO` 为止。
-2. 执行 [顾客取消过程](../../sql/stage2/11b_customer_cancel_order.sql)，然后运行 `GRANT EXECUTE ON dbo.sp_customer_cancel_order TO cust_app;`。如果演示账户映射到另一个受限数据库用户，也将同一过程的 `EXECUTE` 授给该用户。
+```powershell
+python tools/update_order_fulfillment.py --server 'localhost\MSSQLSERVER2' --database KFC_DEMO_V11
+```
+
+如果演示环境用独立数据库用户映射顾客登录，给该用户补授权 `GRANT EXECUTE ON dbo.sp_customer_cancel_order TO [顾客数据库用户名];`。
 
 ## 2. 登录与退出
 
@@ -91,8 +94,8 @@ sqlcmd -S localhost -E -C -f 65001 -b -I -i sql/stage2/regression.sql
 | 值班经理（`shift_manager` / `SHIFT_MANAGER`） | 库存看板与流水；补货建议新建/改量/提交；收货 | `/inventory/` |
 | 收银员（`cashier` / `CASHIER`） | 商品价目、顾客查询与临时建档、创建订单、收款、按订单号查状态 | `/orders/` |
 | 厨师（`chef` / `CHEF`） | 制作队列、开始制作 | `/orders/` |
-| 配餐员（`packer` / `PACKER`） | 配餐队列、完成制作、确认自取 | `/orders/` |
-| 服务员（`waiter` / `WAITER`） | 取餐叫号看板（只读，无动作） | `/orders/` |
+| 配餐员（`packer` / `PACKER`） | 配餐队列、完成制作 | `/orders/` |
+| 叫号员（`waiter` / `WAITER`） | 取餐叫号、核对取餐码并确认自取 | `/orders/` |
 | 骑手（`rider` / `RIDER`） | 待认领订单、我的配送、认领、确认送达 | `/orders/` |
 | 顾客 | 建档、下单、查单（手机号 + 取餐码），无需登录员工系统 | `/customer` |
 
@@ -164,8 +167,8 @@ sqlcmd -S localhost -E -C -f 65001 -b -I -i sql/stage2/regression.sql
 | --- | --- | --- |
 | 收银员 | 待支付订单、售卖明细、新建订单、临时建档、订单查询 | 登记顾客（`register`）、创建订单（`create`）、收款（`pay`）、按订单号查状态 |
 | 厨师 | 制作队列（订单 + 明细 + 数量） | 开始制作（`start`） |
-| 配餐员 | 配餐队列与明细 | 完成制作（`finish`）、确认自取（`pickup`） |
-| 服务员 | 取餐叫号（订单号 + 取餐码） | 无，供叫号核对 |
+| 配餐员 | 配餐队列与明细 | 完成制作（`finish`） |
+| 叫号员 | 取餐叫号（订单号 + 取餐码） | 确认自取（`pickup`） |
 | 骑手 | 待认领订单、我的配送 | 认领（`claim`）、确认送达（`confirm`） |
 | 店长 | 可核对的订单 | 取消或退款（`cancel`，原因必填）、按订单号查支付与退款状态 |
 
@@ -185,7 +188,7 @@ sqlcmd -S localhost -E -C -f 65001 -b -I -i sql/stage2/regression.sql
 从登录页点「顾客自助」，或直接打开 `/customer`。顾客按下面三步操作。
 
 1. **开始点餐**（`/customer`）输入 11 位手机号。已有档案点「继续点餐」，首次使用点「注册顾客」。首次注册建立 `GUEST` 档案，初始积分为 0；已登记的手机号重复注册会沿用原档案。
-2. **点餐菜单**（`/customer/menu`）用商品旁的加减按钮调整份数。套餐和额外单点的同款商品可以一起买，额外单点按单品计价。提交自取单后仍在菜单页，可查看订单号、取餐码和订单金额，也可以继续点餐。
+2. **点餐菜单**（`/customer/menu`）进入前先选择门店自取或外送，外送需要填写配送地址。用商品旁的加减按钮调整份数，提交后可查看订单号和金额，自取单还会显示取餐码。外送单出餐后由骑手认领，骑手在「我的配送」中查看地址并确认送达。
 3. **查我的订单**（`/customer/orders`）输入手机号可查看本浏览器下过或核对过的最近订单，最新的排在前面。换浏览器时，可以展开「用取餐码查单」，用手机号和 20 位取餐码找回单笔。结果显示当前状态，可点「刷新状态」跟进制作和取餐。待付款时可点「取消订单」，取消后系统会释放该单锁定的库存。已付款订单如需取消，请联系门店。
 
 - 商品卡片显示 `sp_customer_list_products` 返回的名称、展示价与套餐内容。页面按份数估算金额，订单金额以存储过程返回的结果为准。
@@ -210,12 +213,12 @@ sqlcmd -S localhost -E -C -f 65001 -b -I -i sql/stage2/regression.sql
 
 | 入口 | 期望 | 说明 |
 | --- | --- | --- |
-| `powershell -ExecutionPolicy Bypass -File tests/stage2/run-all.ps1 -Python .venv\Scripts\python.exe` | `RESULT: run-all files=7 failed=0`（120 条） | 七套汇总；可用 `-Python` 或 `$env:KFC_DB_PYTHON` 指定解释器 |
+| `powershell -ExecutionPolicy Bypass -File tests/stage2/run-all.ps1 -Python .venv\Scripts\python.exe` | `RESULT: run-all files=7 failed=0`（121 条） | 七套汇总；可用 `-Python` 或 `$env:KFC_DB_PYTHON` 指定解释器 |
 | `tests/stage2/auth/run_auth_tests.py` | 10 PASS | 登录、会话、守卫 |
 | `tests/stage2/master/run_master_tests.py` | 36 PASS | 主数据域，假连接不连库 |
 | `tests/stage2/orders/run_tests.py` | 20 PASS | 订单域，需 `--sql-server` |
 | `tests/stage2/inventory/run_inventory_tests.py` | 12 PASS | 库存域 |
-| `tests/stage2/customer/run_customer_tests.py` | 12 PASS | 顾客端三层，假连接 |
+| `tests/stage2/customer/run_customer_tests.py` | 13 PASS | 顾客端三层，假连接 |
 | `tests/stage2/api/run_api_tests.py` | 12 PASS | A 域 `/api/master`：列表、元数据、CSRF、错误体 |
 | `tests/stage2/common/run_common_tests.py` | 18 PASS | 共享访问层：多结果集顺序、空集占位、错误冒泡、驱动池 |
 | `sql/stage2/regression.sql` | 38 条（13a 10 + 13b 5 + 13b 8 + 13c 15） | 迁移提交后跑 |

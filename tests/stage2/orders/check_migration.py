@@ -76,7 +76,7 @@ def check_rollback(conn, migration):
 
 @contextmanager
 def as_user(conn, user):
-    assert user in {'test_cashier', 'test_chef', 'test_packer', 'test_rider', 'test_store_manager', 'cust_app'}
+    assert user in {'test_cashier', 'test_chef', 'test_packer', 'test_waiter', 'test_rider', 'test_store_manager', 'cust_app'}
     run(conn, f"EXECUTE AS USER='{user}';")
     try:
         yield
@@ -158,13 +158,15 @@ def check_workflows(conn, order_id, total, mobile, product):
     # Use real A refusal with disposable customer data, without replacing the A procedure.
     run(conn, "UPDATE dbo.Customer SET status='INACTIVE' WHERE mobile=?;", (mobile,))
     try:
-        with as_user(conn, 'test_packer'):
+        with as_user(conn, 'test_waiter'):
             expect_error(conn, f'EXEC dbo.sp_pick_up_order {order_id};', 51002, '客户已停用')
         assert point_state(order_id) == initial
         assert inventory_state() == stock and order_movements(order_id) == history
     finally:
         run(conn, "UPDATE dbo.Customer SET status='ACTIVE' WHERE mobile=?;", (mobile,))
     with as_user(conn, 'test_packer'):
+        expect_error(conn, f'EXEC dbo.sp_pick_up_order {order_id};', 229)
+    with as_user(conn, 'test_waiter'):
         run(conn, f'EXEC dbo.sp_pick_up_order {order_id};')
         expect_error(conn, f'EXEC dbo.sp_pick_up_order {order_id};', 52501)
     check_status(order_id, 'PICKED_UP', 'EFFECTIVE')
@@ -397,6 +399,7 @@ def check_web(conn, server, database, mobile, product):
         client.post(logout_url)
         _, csrf = log_in('packer')
         assert client.post('/orders/actions/finish', data={'csrf': csrf, 'order_id': str(order_id)}).status_code == 303
+        assert client.post('/orders/actions/pickup', data={'csrf': csrf, 'order_id': str(order_id)}).status_code == 403
         client.post(logout_url)
         board, _ = log_in('waiter')
         assert number in board
@@ -407,13 +410,15 @@ def check_web(conn, server, database, mobile, product):
             assert 'auth_token' not in state
         run(conn, f"UPDATE dbo.EmployeeAccount SET status='ACTIVE' WHERE database_user_name='{waiter}';")
         client.post(logout_url)
-        _, csrf = log_in('packer')
+        board, csrf = log_in('waiter')
+        assert '确认自取' in board
         assert client.post('/orders/actions/pickup', data={'csrf': csrf, 'order_id': str(order_id)}).status_code == 303
+        assert number not in client.get('/orders/').get_data(as_text=True)
         client.post(logout_url)
         for job in ('rider', 'store_manager'):
             log_in(job)
             client.post(logout_url)
-        print('PASS six Flask roles: login/logout, cashier create/pay, chef start, packing/pickup, waiter board, rider/manager pages, CSRF/replay/role negatives')
+        print('PASS six Flask roles: cashier create/pay, chef start, packer finish, waiter pickup, rider/manager pages, CSRF/replay/role negatives')
         print('PASS BT-10 lookup by pre-submit number recovers discarded response; disabled waiter loses workbench session')
 
         def create_web_order(method, *, pay):

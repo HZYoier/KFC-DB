@@ -135,11 +135,11 @@ SET NUMERIC_ROUNDABORT OFF;
 GO
 CREATE VIEW dbo.v_pickup_board
 (
-    order_no, pickup_code, order_status, ordered_at
+    order_no, pickup_code, order_status, ordered_at, order_id
 )
 AS
 SELECT
-    o.order_no, o.pickup_code, o.order_status, o.ordered_at
+    o.order_no, o.pickup_code, o.order_status, o.ordered_at, o.order_id
 FROM dbo.SalesOrder AS o
 WHERE o.order_status = 'READY_FOR_PICKUP';
 GO

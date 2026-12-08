@@ -5,14 +5,17 @@
 {% endif %}{% endblock %}
 {% block content %}
 <div class="page-heading">
-  <div><h1>点餐菜单</h1><p>门店自取 · 下单后请到收银台付款</p></div>
-  <a href="{{ url_for('auth.customer_home') }}">更换手机号</a>
+  <div><h1>点餐菜单</h1>
+    {% if fulfillment == 'DELIVERY' %}<p>外送至 {{ address }} · 由门店确认收款</p>
+    {% else %}<p>门店自取 · 下单后请到收银台付款</p>{% endif %}
+  </div>
+  <a href="{{ url_for('auth.customer_home') }}">修改点餐信息</a>
 </div>
 {% if recent %}
 <section class="panel receipt" aria-label="最近下单">
   <h2>下单成功</h2>
   <dl><div><dt>订单号</dt><dd>{{ recent.order_no }}</dd></div>
-      <div><dt>取餐码</dt><dd>{{ recent.pickup_code }}</dd></div>
+      {% if recent.pickup_code %}<div><dt>取餐码</dt><dd>{{ recent.pickup_code }}</dd></div>{% endif %}
       <div><dt>订单金额</dt><dd>¥{{ recent.total_amount }}</dd></div></dl>
   <div class="actions">
     <a class="button" href="{{ url_for('auth.customer_list_orders', latest=1) }}">查看这笔订单</a>

@@ -234,7 +234,7 @@ BEGIN TRY
                 BEGIN
                     IF @method = 'PICKUP'
                     BEGIN
-                        EXECUTE AS USER = 'test_packer';
+                        EXECUTE AS USER = 'test_waiter';
                         SET @entered_as_user = 1;
                         EXEC dbo.sp_pick_up_order @order_id;
                     END

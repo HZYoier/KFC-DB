@@ -334,13 +334,13 @@ EXECUTE AS USER = 'test_cashier'; EXEC dbo.sp_create_order @customer_id = @custo
 SELECT @order_id_5 = order_id, @amount_5 = total_amount FROM dbo.SalesOrder WHERE order_no = @order_no_5;
 SET @snapshot_txn_5 = CONCAT('AT-SNAPSHOT-', LEFT(CONVERT(VARCHAR(36), NEWID()), 12));
 EXECUTE AS USER = 'test_cashier'; EXEC dbo.sp_pay_order @order_id = @order_id_5, @payment_method = 'CASH', @paid_amount = @amount_5, @third_party_txn_no = @snapshot_txn_5; REVERT;
-EXECUTE AS USER = 'test_packer'; EXEC dbo.sp_pick_up_order @order_id = @order_id_5; REVERT;
+EXECUTE AS USER = 'test_waiter'; EXEC dbo.sp_pick_up_order @order_id = @order_id_5; REVERT;
 SET @error_number_5 = NULL;
 END TRY
 BEGIN CATCH
     SET @error_number_5 = ERROR_NUMBER();
     IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
-    IF USER_NAME() = 'test_packer' REVERT;
+    IF USER_NAME() = 'test_waiter' REVERT;
     IF USER_NAME() = 'test_cashier' REVERT;
 END CATCH;
 IF @error_number_5 <> 52501 OR EXISTS (SELECT 1 FROM dbo.SalesOrder WHERE order_no = @order_no_5)
@@ -572,7 +572,8 @@ IF @paid_snapshot_6 IS NULL OR @multiplier_snapshot_6 IS NULL OR @actual_points_
    OR @actual_points_6 <> FLOOR(@paid_snapshot_6 * @multiplier_snapshot_6)
     THROW 51011, 'Point snapshots or delta are missing, or delta is not FLOOR of the persisted snapshots.', 1;
 EXECUTE AS USER = 'test_chef'; EXEC dbo.sp_start_production @order_id = @order_id_6; REVERT;
-EXECUTE AS USER = 'test_packer'; EXEC dbo.sp_finish_production @order_id = @order_id_6; EXEC dbo.sp_pick_up_order @order_id = @order_id_6; REVERT;
+EXECUTE AS USER = 'test_packer'; EXEC dbo.sp_finish_production @order_id = @order_id_6; REVERT;
+EXECUTE AS USER = 'test_waiter'; EXEC dbo.sp_pick_up_order @order_id = @order_id_6; REVERT;
 SELECT @ledger_status_6 = ledger_status FROM dbo.PointLedger WHERE order_id = @order_id_6;
 SELECT @actual_level_6 = member_level_id FROM dbo.Customer WHERE customer_id = @customer_id_6;
 IF @ledger_status_6 IS NULL OR @actual_level_6 IS NULL OR @expected_level_6 IS NULL

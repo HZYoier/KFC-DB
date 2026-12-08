@@ -155,12 +155,12 @@ BEGIN TRY
         ('chef', 'v_kitchen_queue',     N'后厨队列视图'),
         -- role_packer
         ('packer', 'sp_finish_production', N'完成制作'),
-        ('packer', 'sp_pick_up_order',     N'取餐打包'),
         -- role_rider
         ('rider', 'sp_pick_up_delivery', N'骑手取件'),
         ('rider', 'sp_confirm_delivery', N'确认送达'),
         -- role_waiter
-        ('waiter', 'v_pickup_board', N'取餐看板视图')
+        ('waiter', 'v_pickup_board', N'取餐看板视图'),
+        ('waiter', 'sp_pick_up_order', N'确认自取')
     ) AS src(role_code, permission_code, permission_name)
     JOIN dbo.BusinessRole AS br ON br.role_code = src.role_code;
 

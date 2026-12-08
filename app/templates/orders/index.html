@@ -9,7 +9,7 @@
 <body>
 {% set role_names = {'CASHIER':'收银员','CHEF':'厨师','PACKER':'配餐员','WAITER':'叫号员','RIDER':'骑手','STORE_MANAGER':'店长'} %}
 {% set queue_names = {'CASHIER':'待支付订单','CHEF':'制作队列','PACKER':'配餐队列','WAITER':'取餐叫号','RIDER':'待认领订单','STORE_MANAGER':'可核对的订单'} %}
-{% set descriptions = {'CASHIER':'登记顾客、创建订单并收款。','CHEF':'从已支付订单中开始制作。','PACKER':'核对商品明细，完成制作或确认自取。','WAITER':'按订单号和取餐码叫号。','RIDER':'认领待配送订单，或确认已送达。','STORE_MANAGER':'按订单号核对状态，处理取消和退款。'} %}
+{% set descriptions = {'CASHIER':'登记顾客、创建订单并收款。','CHEF':'从已支付订单中开始制作。','PACKER':'核对商品明细并完成制作。','WAITER':'按订单号和取餐码叫号，交餐后确认自取。','RIDER':'认领待配送订单，或确认已送达。','STORE_MANAGER':'按订单号核对状态，处理取消和退款。'} %}
 {% set labels = {'order_id':'订单 ID','order_no':'订单号','order_status':'订单状态','pickup_code':'取餐码',
   'total_amount':'订单总额','ordered_at':'下单时间','product_name':'商品','item_role':'明细类型',
   'quantity':'数量','unit_price':'成交单价','discount_rate':'会员折扣率','discount_amount':'会员折扣额',
@@ -17,7 +17,7 @@
   'refunded_amount':'退款','fulfillment_method':'履约方式','delivery_status':'配送状态',
   'order_item_id':'明细 ID','parent_order_item_id':'父明细 ID','product_id':'商品 ID',
   'promotion_id':'促销 ID','delivery_id':'配送 ID','production_finished_at':'制作完成时间',
-  'picked_up_at':'骑手取餐时间','is_completed':'是否完成'} %}
+  'picked_up_at':'骑手取餐时间','delivery_address':'配送地址','is_completed':'是否完成'} %}
 {% set state_labels = {'PENDING_PAYMENT':'待支付','PAID':'已支付','IN_PRODUCTION':'制作中',
   'READY_FOR_PICKUP':'待取餐','READY_FOR_DELIVERY':'待配送','WAITING_PICKUP':'待认领',
   'DELIVERING':'配送中','PICKED_UP':'已取餐','DELIVERED':'已送达','COMPLETED':'已完成',
@@ -65,7 +65,7 @@
           {{ submit('start','开始制作',row.order_id) }}
         {% elif action == 'packing' and row.order_status == 'IN_PRODUCTION' %}
           {{ submit('finish','完成制作',row.order_id) }}
-        {% elif action == 'packing' and row.order_status == 'READY_FOR_PICKUP' %}
+        {% elif action == 'waiter' and row.order_status == 'READY_FOR_PICKUP' %}
           {{ submit('pickup','确认自取',row.order_id) }}
         {% elif action == 'claim' %}{{ submit('claim','认领取餐',row.order_id) }}
         {% elif action == 'confirm' %}{{ submit('confirm','确认送达',row.order_id) }}
@@ -134,7 +134,7 @@
         {% elif job == 'PACKER' %}
           {{ table(orders, ['order_id','order_no','order_status','fulfillment_method','pickup_code'], 'packing') }}
         {% elif job == 'WAITER' %}
-          {{ table(orders, ['order_no','pickup_code','order_status']) }}
+          {{ table(orders, ['order_id','order_no','pickup_code','order_status'], 'waiter') }}
         {% elif job == 'RIDER' %}
           {{ table(orders, ['order_id','order_no','production_finished_at'], 'claim') }}
         {% else %}
@@ -218,7 +218,7 @@
       {% elif job == 'RIDER' %}
         <section class="panel">
           {{ panel_heading('我的配送', '仅显示由当前骑手认领的订单', mine|length) }}
-          {{ table(mine, ['order_id','order_no','delivery_status','picked_up_at'], 'confirm') }}
+          {{ table(mine, ['order_id','order_no','delivery_status','delivery_address','picked_up_at'], 'confirm') }}
         </section>
       {% endif %}
     </aside>{% endif %}

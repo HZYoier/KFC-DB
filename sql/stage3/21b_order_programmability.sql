@@ -4,6 +4,10 @@ SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
+IF COL_LENGTH(N'dbo.SalesOrder', N'delivery_address') IS NULL
+    ALTER TABLE dbo.SalesOrder ADD delivery_address NVARCHAR(200) NULL;
+GO
+
 CREATE VIEW dbo.v_settled_sales_line
 AS
 SELECT o.order_id, o.order_no, o.completed_at, i.product_id,
@@ -320,7 +324,8 @@ GO
 
 ALTER PROCEDURE dbo.sp_customer_place_order
     @mobile VARCHAR(20), @items_json NVARCHAR(MAX), @fulfillment_method VARCHAR(20) = 'PICKUP',
-    @pickup_code VARCHAR(20) = NULL, @order_no VARCHAR(50) = NULL, @ordered_at DATETIME2(0) = NULL
+    @pickup_code VARCHAR(20) = NULL, @order_no VARCHAR(50) = NULL, @ordered_at DATETIME2(0) = NULL,
+    @delivery_address NVARCHAR(4000) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -334,8 +339,11 @@ BEGIN
     SET NUMERIC_ROUNDABORT OFF;
     DECLARE @entry_trancount INT = @@TRANCOUNT, @customer_id BIGINT, @customer_status VARCHAR(20);
     SET @mobile = LTRIM(RTRIM(@mobile));
+    SET @delivery_address = NULLIF(LTRIM(RTRIM(@delivery_address)), N'');
     IF @mobile IS NULL OR LEN(@mobile) <> 11 OR @mobile COLLATE Latin1_General_100_BIN2 LIKE '%[^0-9]%'
-       OR @fulfillment_method IS NULL OR @fulfillment_method COLLATE Latin1_General_100_BIN2 <> 'PICKUP'
+       OR @fulfillment_method IS NULL OR @fulfillment_method COLLATE Latin1_General_100_BIN2 NOT IN ('PICKUP','DELIVERY')
+       OR (@fulfillment_method = 'DELIVERY' AND (@delivery_address IS NULL OR DATALENGTH(@delivery_address) NOT BETWEEN 2 AND 400))
+       OR (@fulfillment_method = 'PICKUP' AND @delivery_address IS NOT NULL)
        OR @order_no IS NOT NULL OR @pickup_code IS NOT NULL OR @ordered_at IS NOT NULL
         THROW 53000, 'Invalid customer order parameters.', 1;
     BEGIN TRY
@@ -407,9 +415,10 @@ BEGIN
 
         DECLARE @effective_at DATETIME2(0) = SYSDATETIME(), @order_id BIGINT;
         SET @order_no = UPPER(REPLACE(CONVERT(VARCHAR(36), NEWID()), '-', ''));
-        SET @pickup_code = UPPER(LEFT(REPLACE(CONVERT(VARCHAR(36), NEWID()), '-', ''), 20));
-        INSERT dbo.SalesOrder (order_no, customer_id, fulfillment_method, pickup_code, ordered_at)
-        VALUES (@order_no, @customer_id, @fulfillment_method, @pickup_code, @effective_at);
+        SET @pickup_code = CASE WHEN @fulfillment_method = 'PICKUP'
+            THEN UPPER(LEFT(REPLACE(CONVERT(VARCHAR(36), NEWID()), '-', ''), 20)) END;
+        INSERT dbo.SalesOrder (order_no, customer_id, fulfillment_method, pickup_code, ordered_at, delivery_address)
+        VALUES (@order_no, @customer_id, @fulfillment_method, @pickup_code, @effective_at, @delivery_address);
         SET @order_id = CONVERT(BIGINT, SCOPE_IDENTITY());
         DECLARE @parents TABLE (order_item_id BIGINT NOT NULL, product_id BIGINT NOT NULL, quantity INT NOT NULL);
         INSERT dbo.SalesOrderItem (order_id, product_id, parent_order_item_id, item_role, quantity, unit_price, promotion_id)

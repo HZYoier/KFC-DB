@@ -460,9 +460,9 @@ BEGIN
         ELSE SAVE TRANSACTION B_pick_up_order;
         SELECT @actor_id = employee_id
         FROM dbo.EmployeeAccount WITH (HOLDLOCK)
-        WHERE database_user_name = USER_NAME() AND status = 'ACTIVE' AND job_code = 'PACKER';
+        WHERE database_user_name = USER_NAME() AND status = 'ACTIVE' AND job_code = 'WAITER';
         IF @actor_id IS NULL
-            THROW 52100, 'This operation requires the current active PACKER employee.', 1;
+            THROW 52100, 'This operation requires the current active WAITER employee.', 1;
 
         DECLARE @status VARCHAR(20), @method VARCHAR(20), @now DATETIME2(0) = SYSDATETIME();
         SELECT @status = order_status, @method = fulfillment_method

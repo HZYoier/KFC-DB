@@ -122,7 +122,7 @@ def action(employee, credentials, action):
     job = employee['job_code']
     allowed = {
         'CASHIER': {'create', 'pay', 'register'}, 'CHEF': {'start'},
-        'PACKER': {'finish', 'pickup'}, 'WAITER': set(),
+        'PACKER': {'finish'}, 'WAITER': {'pickup'},
         'RIDER': {'claim', 'confirm'}, 'STORE_MANAGER': {'cancel'},
     }
     if action not in allowed[job]:
