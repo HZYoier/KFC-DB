@@ -65,29 +65,29 @@
 - 预期：按商品编号返回原料名、单位和单份用量；商品不存在返回空。
 - 核对：与 `v_product_bom_detail` 或商品配方页一致。
 
-### Q11 列出低于安全库存的原料
+### Q11 列出可售量低于安全线的原料及缺口
 - 难度：中等
-- 涉及：`v_inventory_available` 或 `Inventory` + `Ingredient`
-- 预期：按可售量 `on_hand_qty - locked_qty` 与安全库存比较，列出缺多少。
-- 核对：与库存看板低库存标记一致。
+- 涉及：`v_inventory_available`（`available_qty` = `on_hand_qty - locked_qty`）、`Ingredient`
+- 预期：按 `available_qty < safety_stock_qty` 筛选，缺口为 `safety_stock_qty - available_qty`；缺库存行的原料按视图补零口径处理。
+- 核对：用视图的可售量和安全线两列核对；不要直接用视图的 `is_low_stock`——库里该标记按现有量判断，锁库导致可售量跌破安全线时可能仍为 0（C 的 Q11 对照已确认）。
 
-### Q12 列出当前待处理的补货建议
+### Q12 列出待提交和待审批的补货建议
 - 难度：中等
 - 涉及：`ReplenishmentSuggestion`、`Ingredient`
-- 预期：按建议状态筛选待提交/待审批记录，显示原料、当前量、建议量。
-- 核对：与补货看板 `v_replenishment_dashboard` 状态一致。
+- 预期：`suggestion_status IN ('PENDING','SUBMITTED')`；显示原料、建议记录中的 `current_qty` 和 `suggested_qty`；已审批、已驳回、已关闭排除。
+- 核对：按建议 ID 与看板状态一致；不要拿实时库存替换建议记录里的 `current_qty`。
 
 ### Q13 统计采购单的订购量和未收量
 - 难度：中等
 - 涉及：`PurchaseOrder`、`PurchaseOrderItem`
-- 预期：按采购单汇总订购量、已收量、未收量；未收量不能为负。
-- 核对：与采购收货页/收货明细一致。
+- 预期：按采购单 ID 汇总 `ordered_qty`、`received_qty`、`ordered_qty - received_qty`；保留已收齐的单据（未收 0）和部分收货单据。
+- 核对：与采购明细/收货页一致；不要在关联收货流水后再累计订购量，否则会重复放大。
 
 ### Q14 按原料和流水类型汇总库存变化
 - 难度：较难
-- 涉及：`InventoryMovement`、`Ingredient`
-- 预期：按原料、`movement_type` 汇总 `on_hand_delta`/`locked_delta`，按原料排序。
-- 核对：同一原料的流水累计与库存当前值/历史核对口径一致。
+- 涉及：`InventoryMovement`、`Ingredient`、`Inventory`
+- 预期：按 `ingredient_id, movement_type` 分组，分别累加有符号的 `on_hand_delta` 和 `locked_delta`，按原料排序。
+- 核对：与 `v_inventory_movement_history` 对照时保留原料粒度；重建库存时把各类型变动合计后加期初量（期初只写 `Inventory`，不一定有对应流水），锁定量按从零开始的完整流水累计。不要用订单追溯视图直接汇总，连接明细会放大流水。
 
 ### Q15 查询某手机号顾客的最近订单
 - 难度：中等
