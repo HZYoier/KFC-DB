@@ -1,7 +1,7 @@
 # 第四阶段三人协作实施计划
 
 > 属主：A。依据：2026-12-09 收到的第 14、15 周任务讲解，以及同一份阶段安排里的第 14—17 周周次表。
-> 教学阶段版本：**v3.0**；数据库当前为 `SchemaVersion('v1.1')`，第四阶段的结构增量名称待 C 确认。
+> 教学阶段版本：**v3.0**；数据库增量为 **v1.2**（C 于 2026-12-16 交付 `run_stage4.sql` 及预测表/写回过程）。
 > 第 14、15、16 周已按讲解核对；第 17 周只有周次表摘要，标 **待核**，不能把计划里的细节当成讲解原文。
 
 ## 1. 阶段目标
@@ -106,7 +106,7 @@ A 汇总 12—15 个问题；B/C 各交 3—5 个本域问题：
 
 ## 5. 第 16 周：简单线性回归预测（A 主笔，C 落地写回）
 
-第 16 周讲解已收到；数据库当前为 v1.1，预测相关结构增量名称待 C 确认。
+第 16 周讲解已收到；第四阶段数据库增量为 v1.2，C 的写回接口已交付。
 
 - **A**：`train_predict.py`，从数据库读取第 15 周的日销量与日期/周末/节假日特征；按商品训练线性回归，预测次日销量；计算预测值和建议补货量并调用 C 的写回入口；记录测试集实际值/预测值、模型参数和运行结果。
 - **C**：`prediction_run`、`prediction_result` 表及写回过程/权限；提供运行入口和失败状态记录；保证输出写回数据库、运行可追溯。
@@ -120,32 +120,28 @@ A 汇总 12—15 个问题；B/C 各交 3—5 个本域问题：
 
 ### 5.2 次日预测与补货量
 
-- 预测日期是已知的次日日期；预测原值允许为小数，但参与补货计算前转为非负整数。
-- 建议补货量公式：
+- 预测日期是已知的次日日期；`prediction_result.raw_qty` 保存模型原值（允许小数/负数），`predicted_qty = max(raw_qty, 0)`，`rounded_qty = CEILING(predicted_qty)` 取整为件。
+- C 的写回过程按 `v_product_bom_detail` 把商品预测展开到原料：某原料的 `demand_qty = SUM(rounded_qty * qty_per_sale)`；`suggested_qty = max(0, demand_qty + safety_stock_qty - available_qty)`。`safety_stock_qty` 取 `Ingredient.safety_stock_qty`，`available_qty` 取 `v_inventory_available.available_qty`（现有量 − 锁定量，锁定量不能再用一次）。
+- 因此建议量是**按原料存储**的 `prediction_suggestion`，不能按商品重复累计；A 的脚本传商品 `raw_qty`，C 的 `sp_write_prediction` 负责展开、取整后的需求和原料建议，A 仍可按 C 的 `prediction_usage`/`prediction_suggestion` 复算核对。
+- 安全库存的设定方式、原值、非负预测值、取整件数和原料建议量都要能区分和追溯。
 
-```text
-suggested_qty = max(0, CEILING(predicted_qty) + safety_stock_qty - current_stock)
-```
+### 5.3 写回与运行记录（C 的接口已于 2026-12-16 交付）
 
-- `safety_stock_qty` 取 `Ingredient.safety_stock_qty`；`current_stock` 暂取 `v_inventory_available.available_qty`（现有量 − 锁定量，避免把已锁给订单的货再算库存）。库存充足时结果为 0；如老师要求按现有量口径，先改本节与数据说明再重算。
-- 安全库存的设定方式、预测原值和取整后整数都要能区分和追溯。
+`prediction_run` 记录 `run_id`、`run_time`、`prediction_date`、`train_start/train_end`、`dataset_version`、`model_name/model_version`、`status`（`SUCCESS/FAILED`）、`failure_reason`；`prediction_result` 记录 `run_id/product_id/raw_qty` 及计算列 `predicted_qty/rounded_qty`；`prediction_usage` 保存当次配方用量；`prediction_suggestion` 按原料保存需求、安全线、可售量和建议量。
 
-### 5.3 写回与运行记录
+- A 使用专用连接（`autocommit=True`，`prediction_writer` 角色）调用 `dbo.sp_write_prediction`：`@prediction_date`、`@train_start`、`@train_end`、`@dataset_version`、`@model_name`、`@model_version`、`@expected_count`、`@results`（JSON 数组，每商品 `{product_id, raw_qty}`）、可选 `@failure_reason`、输出 `@run_id`。过程返回 `run_id/status/failure_reason`。
+- 训练或预测失败时也要调用该入口：`@expected_count=0`、`@results=NULL`、传非空 `@failure_reason`，保留 FAILED 运行元数据；连接失败/外层事务等未能登记的情况由 A 记录。
+- 每次调用追加新 `run_id`；再次运行不覆盖旧记录；成功记录取 `v_latest_prediction` 时只按商品/预测日取最新成功 `run_id`，跨批次不能直接相加。
+- `prediction_writer` 角色只负责写回/读取预测数据，不修改员工角色；部署不创建登录，A 使用本机临时测试登录绑定该角色，口令不入仓库。
 
-`prediction_run` 至少记录：`run_id`、运行时间、预测日期、训练数据范围/数据集版本、模型名称/版本、运行状态 `SUCCESS/FAILED`、失败原因。`prediction_result` 至少记录：`run_id`、商品、预测日期、预测原值、取整后销量、建议补货量（及必要的外键）。
-
-- 每次运行追加新记录；再次运行不覆盖、不混淆历史成功/失败记录；
-- 失败时记录 `FAILED` 和原因，不留下半批结果；
-- 查询“最新有效预测”只取成功运行的最新结果。
-
-暂定文件：`tools/train_predict.py`、`sql/stage4/31_prediction_schema.sql`、`sql/stage4/32_prediction_writeback.sql`、`result/stage4/prediction/`。表名/字段名由 C 与 A 在开工前对齐并在 `docs/stage4/` 记录。
+文件：`tools/train_predict.py`（A）、`sql/stage4/31_prediction_schema.sql`、`32_prediction_writeback.sql`、`run_stage4.sql`（C）、`docs/stage4/c-prediction-writeback.md`（C 接口说明）、`result/stage4/prediction/`。
 
 ## 6. 第 17 周：预测驱动补货闭环（C 主笔）
 
 > 第 17 周详细讲解未到，以下按周次表方向制定，细节待核。
 
-- 取每个商品最新有效预测，替换第三阶段人工填写的建议补货量；
-- 更新补货事务/反馈记录，保留预测版本、运行 ID、建议量、实际补货量、库存变化和事务状态；
+- 按预测日/商品取 `v_latest_prediction` 的最新有效记录，并核对目标日期、商品覆盖和同批次 `run_id`；跨批次不可直接相加；
+- 用最新有效预测替换第三阶段人工填写的建议补货量；更新补货事务/反馈记录，保留预测版本、`run_id`、原料需求、建议量、实际补货量、库存变化和事务状态；
 - 提交路径与失败回滚都要有证据；预测不可用/过期/失败运行时的兜底策略要写清（回退人工值或拒绝并说明，待第 17 周讲解确认）；
 - A/B 验证“预测→建议→实际补货→库存变化”的追溯链。
 
@@ -157,8 +153,8 @@ suggested_qty = max(0, CEILING(predicted_qty) + safety_stock_qty - current_stock
 | `docs/stage4/schema-context.md`、`questions.md`、`prompt-v1/v2.md`、`nl2sql-analysis.md` | A | 第 14 周 |
 | `tools/nl2sql.py` | A | LLM 调用脚本；密钥只读环境变量 |
 | `sql/stage4/feature_dataset.sql`、`docs/stage4/dataset-notes.md` | B | 第 15 周；日销量同时落库供第 16 周读取 |
-| `tools/train_predict.py`、`result/stage4/prediction/` | A | 第 16 周模型与预测结果 |
-| `sql/stage4/31_prediction_schema.sql`、`32_prediction_writeback.sql` | C | 预测表与写回；文件名待 C 确认 |
+| `tools/train_predict.py`、`result/stage4/prediction/` | A | 第 16 周模型与预测结果；按 `sp_write_prediction` 契约写回 |
+| `sql/stage4/31_prediction_schema.sql`、`32_prediction_writeback.sql`、`run_stage4.sql`、`docs/stage4/c-prediction-writeback.md` | C | v1.2 预测表、写回过程/角色、部署入口与接口说明 |
 | 第 17 周补货事务更新 | C | 复用/扩展现有补货过程 |
 | `result/stage4/` | A/B/C | 各域证据，文件名用 `a-/b-/c-` 前缀 |
 
@@ -184,3 +180,4 @@ suggested_qty = max(0, CEILING(predicted_qty) + safety_stock_qty - current_stock
 | --- | --- | --- |
 | 2026-12-09 | 建立第四阶段计划：按第 14、15 周讲解划分 A/B/C 主笔；第 16、17 周按周次表登记并标待核 | A |
 | 2026-12-16 | 收到第 16 周讲解：补齐第 16 周输入/特征、次日预测、补货公式、prediction_run/prediction_result 追溯与失败记录；第 15 周数据集需落库；第 17 周仍待核 | A |
+| 2026-12-16 | 接入 C 的预测写回接口：数据库增量 v1.2、`sp_write_prediction`、原料级建议表；A 只传 raw_qty，按接口调用和失败登记 | A / C |
