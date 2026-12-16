@@ -278,7 +278,7 @@ sqlcmd -S "localhost\MSSQLSERVER2" -E -N o -C -f 65001 -b -I -i "sql/stage2/regr
 - [第三阶段三人协作实施计划](docs/stage3/three-person-implementation-plan.md) — 第 10—13 周的过程与函数、触发器与窗口函数、递归与业务事务、并发控制分工；v1.1 只做加法。第 12、13 周讲解均已核对；教学版本 v2.0 对应本仓 `SchemaVersion('v1.1')`
 - [第三阶段销售与折扣语义](docs/stage3/sales-semantics.md) — 已结算口径（`PICKED_UP`/`COMPLETED`）、日期闭区间、会员折扣与满减下限、行级分摊与残差规则；2026-11-12 冻结，统计对象与测试的唯一口径来源
 - [第三阶段第 12 周交接](docs/stage3/week12-handoff.md) — 递归查询保留套餐树、订单事务改以 `sp_finish_production` 实扣、补货重复收货拒绝；B/C 行动项与依据
-- [第四阶段三人协作实施计划](docs/stage4/three-person-implementation-plan.md) — 第 14—17 周自然语言转 SQL、销量数据集、线性回归预测与预测驱动补货分工；第 14、15 周已核对，第 16、17 周待讲解原文
+- [第四阶段三人协作实施计划](docs/stage4/three-person-implementation-plan.md) — 第 14—17 周自然语言转 SQL、销量数据集、线性回归预测与预测驱动补货分工；第 14、15、16 周已核对，第 17 周待讲解原文
 - 第四阶段 NL2SQL 素材：[模式上下文](docs/stage4/schema-context.md)、[问题清单](docs/stage4/questions.md)、[初版提示模板](docs/stage4/prompt-v1.md)、[C 的库存域问题复核](docs/stage4/c-nl2sql-inventory-review.md)
 - 第三阶段过程文档：[教学要求核对](docs/stage3/source-requirements.md)（R10/R11/R3 编号与落点）、[跨域开放问题](docs/stage3/open-issues.md)（S3-01—S3-07）、[并发实验](docs/stage3/concurrency.md)（锁等待、隔离级别、死锁与改进）、[过程与函数边界](docs/stage3/procedure-vs-function.md)、[B 正式收尾与权限回执](result/stage3/b-closeout-2026-11-28.md)、[A 域阶段报告](docs/stage3/reports/a-stage3-report.md)、[B 域阶段报告](docs/stage3/reports/b-stage3-report.md)、[C 域阶段报告](docs/stage3/reports/c-stage3-report.md)、[组级阶段报告](docs/stage3/reports/阶段报告.md)、[测试报告](docs/stage3/test-report.md)、[组内分工](docs/stage3/team-division.md)、[提交清单](docs/stage3/submission-manifest.md)
 - [**第二阶段组级阶段报告**](docs/stage2/reports/阶段报告.md) — 总报告：2.1 ER 重建、2.2 规范化与真实迁移、2.3 应用开发的设计与实现，27 张运行截图逐图标注执行步骤，附测试数字、限制与证据索引
