@@ -1,0 +1,16 @@
+【使用表】`Customer`、`SalesOrder`
+【参数】`@mobile`，`varchar(20)`，顾客手机号，精确匹配 `Customer.mobile`
+【口径与字典值】按 `Customer.mobile = @mobile` 精确匹配顾客，再通过 `SalesOrder.customer_id = Customer.customer_id` 取该顾客全部订单；题面未限定订单状态或日期，因此不加 `order_status`、`ordered_at` 过滤，也不做状态字面量硬编码。返回订单号、订单状态、订单金额、下单时间，按 `ordered_at` 倒序；`order_id` 作为并列时的稳定次序。手机号不存在时连接结果为空集。
+【SQL】
+```sql
+SELECT
+    so.order_no,
+    so.order_status,
+    so.total_amount,
+    so.ordered_at
+FROM Customer AS c
+JOIN SalesOrder AS so
+    ON so.customer_id = c.customer_id
+WHERE c.mobile = @mobile
+ORDER BY so.ordered_at DESC, so.order_id DESC;
+```

@@ -1,0 +1,29 @@
+【使用表】`SalesOrder`、`SalesOrderItem`、`Product`、`Customer`、`MemberLevel`
+【参数】无
+【口径与字典值】
+- 会员等级按实库字典精确匹配：`MemberLevel.level_name IN ('金卡会员','银卡会员')`。
+- 只取收费售卖行：`SalesOrderItem.item_role = 'SELLABLE'`，排除 `COMPONENT` 套餐配餐子行。
+- 折扣率与折扣额取 `SalesOrderItem.discount_rate`、`SalesOrderItem.discount_amount` 的下单快照，不用当前促销价或会员等级回算。
+- 连接关系：`SalesOrderItem.order_id = SalesOrder.order_id`；`SalesOrder.customer_id = Customer.customer_id`；`Customer.member_level_id = MemberLevel.member_level_id`；`SalesOrderItem.product_id = Product.product_id`。
+- 结果一行代表一个订单的一个售卖商品行；按订单号、商品、折扣率、折扣额展示，按订单号、商品排序。
+- 题面未限定订单状态与日期，故不额外加状态或日期过滤。
+【SQL】
+```sql
+SELECT
+    so.order_no,
+    p.product_name,
+    soi.discount_rate,
+    soi.discount_amount
+FROM SalesOrderItem AS soi
+INNER JOIN SalesOrder AS so
+    ON soi.order_id = so.order_id
+INNER JOIN Customer AS c
+    ON so.customer_id = c.customer_id
+INNER JOIN MemberLevel AS ml
+    ON c.member_level_id = ml.member_level_id
+INNER JOIN Product AS p
+    ON soi.product_id = p.product_id
+WHERE soi.item_role = 'SELLABLE'
+  AND ml.level_name IN ('金卡会员', '银卡会员')
+ORDER BY so.order_no, p.product_name;
+```

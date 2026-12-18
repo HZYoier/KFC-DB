@@ -1,0 +1,20 @@
+【使用表】`ProductBom`、`Ingredient`、`Product`
+【参数】`@product_id`（bigint，商品编号，对应 `Product.product_id`）
+【口径与字典值】一行代表该商品配方中的一种原料。以 `ProductBom.product_id = @product_id` 定位商品配方，`ProductBom.ingredient_id = Ingredient.ingredient_id` 取原料名与单位，`ProductBom.usage_qty` 为单份用量。`Product` 仅用于确认商品存在（`Product.product_id = ProductBom.product_id`），商品不存在或该商品无配方行时结果为空。题面未要求按原料启停状态过滤，故不加 `Ingredient.status` 条件。按 `ingredient_id` 排序保证结果稳定。
+【SQL】
+```sql
+SELECT
+    p.product_id,
+    p.product_name,
+    i.ingredient_id,
+    i.ingredient_name,
+    i.unit_name,
+    b.usage_qty
+FROM ProductBom AS b
+INNER JOIN Product AS p
+    ON p.product_id = b.product_id
+INNER JOIN Ingredient AS i
+    ON i.ingredient_id = b.ingredient_id
+WHERE b.product_id = @product_id
+ORDER BY i.ingredient_id;
+```

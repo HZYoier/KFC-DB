@@ -1,0 +1,19 @@
+【使用表】`Product`（父商品与子商品）、`ComboComponent`
+【参数】无
+【口径与字典值】父商品限定 `Product.product_type = 'COMBO'`；用 `LEFT JOIN ComboComponent` 保留没有子项的套餐（子项名与份数为 NULL）；子商品名通过 `ComboComponent.child_product_id = Product.product_id` 关联取得；按父商品、子商品排序，便于与套餐维护页核对。
+【SQL】
+```sql
+SELECT
+    p.product_id        AS combo_product_id,
+    p.product_name      AS combo_product_name,
+    c.product_id        AS child_product_id,
+    c.product_name      AS child_product_name,
+    cc.quantity         AS component_quantity
+FROM Product AS p
+LEFT JOIN ComboComponent AS cc
+       ON cc.combo_product_id = p.product_id
+LEFT JOIN Product AS c
+       ON c.product_id = cc.child_product_id
+WHERE p.product_type = 'COMBO'
+ORDER BY p.product_id, c.product_id;
+```

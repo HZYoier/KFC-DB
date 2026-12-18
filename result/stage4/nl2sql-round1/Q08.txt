@@ -1,0 +1,22 @@
+【使用表】`Payment`
+
+【关键条件】
+- 按 `payment_method` 分组。
+- “成功支付笔数”按 `payment_status` 为成功状态统计；模式未给出 `payment_status` 的 CHECK 枚举值，因此不硬编码具体状态值，仅以 `payment_status` 文本条件占位（需按实际枚举替换，如 `'SUCCESS'`/`'PAID'`）。
+- 实付合计 = `SUM(paid_amount)`，退款合计 = `SUM(refunded_amount)`，均只统计成功支付记录。
+- 未给出日期范围，故不加日期过滤；如需按支付时间过滤，可对 `paid_at` 使用 `>= @start AND < DATEADD(DAY,1,@end)`。
+
+【SQL】
+```sql
+SELECT
+    p.payment_method,
+    COUNT(*) AS success_payment_count,
+    SUM(p.paid_amount) AS total_paid_amount,
+    SUM(p.refunded_amount) AS total_refunded_amount
+FROM Payment AS p
+WHERE p.payment_status = 'SUCCESS'   -- 占位：请替换为 Payment.payment_status 的实际成功枚举值
+GROUP BY p.payment_method
+ORDER BY p.payment_method;
+```
+
+说明：模式上下文未列出 `Payment.payment_status` 的 CHECK 枚举取值，无法确定“成功”对应的确切字符串，因此上面用 `'SUCCESS'` 作为占位；请以实际约束值替换后再执行。若需限定时间范围，可在 `WHERE` 中追加 `AND p.paid_at >= @start AND p.paid_at < DATEADD(DAY, 1, @end)`。

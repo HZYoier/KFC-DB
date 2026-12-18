@@ -1,0 +1,19 @@
+【使用表】`PurchaseOrder`、`PurchaseOrderItem`
+【关键条件】按 `PurchaseOrder.purchase_order_id` 分组，`PurchaseOrderItem.purchase_order_id = PurchaseOrder.purchase_order_id` 关联；汇总 `SUM(ordered_qty)`、`SUM(received_qty)` 及 `SUM(ordered_qty - received_qty)`；不关联收货流水，避免重复放大；保留全部采购单（含已收齐未收为 0 与部分收货）。
+【SQL】
+```sql
+SELECT
+    po.purchase_order_id,
+    po.purchase_order_no,
+    SUM(poi.ordered_qty) AS ordered_qty,
+    SUM(poi.received_qty) AS received_qty,
+    SUM(poi.ordered_qty - poi.received_qty) AS outstanding_qty
+FROM PurchaseOrder AS po
+INNER JOIN PurchaseOrderItem AS poi
+    ON poi.purchase_order_id = po.purchase_order_id
+GROUP BY
+    po.purchase_order_id,
+    po.purchase_order_no
+ORDER BY
+    po.purchase_order_id;
+```

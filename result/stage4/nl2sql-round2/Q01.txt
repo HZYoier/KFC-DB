@@ -1,0 +1,13 @@
+【使用表】`Product`
+【参数】无
+【口径与字典值】“启用商品”按 `Product.status = 'ACTIVE'` 过滤（实库字典：`Product.status` 取值为 `ACTIVE`/`INACTIVE`）；“标准价”取 `Product.base_price`，不使用促销展示价 `v_active_product_price.effective_price`。结果一行一个商品，按 `product_id` 升序排序。
+【SQL】
+```sql
+SELECT
+    p.product_id,
+    p.product_name,
+    p.base_price
+FROM Product AS p
+WHERE p.status = 'ACTIVE'
+ORDER BY p.product_id;
+```

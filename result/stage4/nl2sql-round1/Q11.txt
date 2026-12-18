@@ -1,0 +1,28 @@
+【使用表】`v_inventory_available`（库存看板视图，含 `available_qty`、`safety_stock_qty`、`ingredient_status` 等列）；`Ingredient` 仅用于确认原料主数据口径，视图已包含原料名称/单位/状态，无需额外连接。
+
+【关键条件】
+- 可售量口径：`available_qty = on_hand_qty - locked_qty`（视图已计算，直接使用 `available_qty`）。
+- 筛选：`available_qty < safety_stock_qty`（严格小于，等于安全线不算缺口）。
+- 缺口：`safety_stock_qty - available_qty`。
+- 不使用 `is_low_stock`（该标记按现有量判断，锁库导致可售量跌破安全线时可能仍为 0）。
+- 缺库存行的原料：视图按补零口径处理（`available_qty` 视为 0），因此 `0 < safety_stock_qty` 的原料会被纳入，缺口即 `safety_stock_qty`。
+- 仅统计启用原料：`ingredient_status = 'ACTIVE'`（若需包含停用原料可去掉该条件）。
+- 排序：按缺口降序，缺口相同按 `ingredient_id` 升序，保证并列处理确定。
+
+【SQL】
+```sql
+SELECT
+    v.ingredient_id,
+    v.ingredient_name,
+    v.unit_name,
+    v.ingredient_status,
+    v.on_hand_qty,
+    v.locked_qty,
+    v.available_qty,
+    v.safety_stock_qty,
+    CAST(v.safety_stock_qty - v.available_qty AS DECIMAL(12,3)) AS shortage_qty
+FROM v_inventory_available AS v
+WHERE v.ingredient_status = 'ACTIVE'
+  AND v.available_qty < v.safety_stock_qty
+ORDER BY shortage_qty DESC, v.ingredient_id ASC;
+```

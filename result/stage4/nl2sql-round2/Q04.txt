@@ -1,0 +1,14 @@
+【使用表】`v_settled_sales_line`、`Category`
+【参数】无
+【口径与字典值】净销售额取 `v_settled_sales_line.net_amount` 汇总；该视图已限定已结算（`PICKED_UP`/`COMPLETED` 且 `completed_at` 非空）、`SELLABLE`、`quantity > 0`。分类归属直接使用视图已给出的主分类 `category_id` 关联 `Category`，不连接 `ProductCategory` 全部分类行，避免跨分类商品被重复计入。按 `Category.category_name` 分组并排序；题面未限定日期，不加日期过滤。使用 `LEFT JOIN` 保留无销售的分类（净额记为 0）。
+【SQL】
+```sql
+SELECT
+    c.category_name,
+    COALESCE(SUM(s.net_amount), 0) AS net_sales_amount
+FROM Category AS c
+LEFT JOIN v_settled_sales_line AS s
+    ON s.category_id = c.category_id
+GROUP BY c.category_id, c.category_name
+ORDER BY c.category_name;
+```

@@ -1,0 +1,23 @@
+【使用表】`v_settled_sales_line`（已结算销售明细，含 `product_id`、`product_name`、`quantity`）；`Product`（商品主数据，用于取商品名，按 `product_id` 关联）。
+
+【参数】无
+
+【口径与字典值】
+- 销售口径：直接读 `v_settled_sales_line`，该视图已限定 `order_status IN ('PICKED_UP','COMPLETED')`、`completed_at IS NOT NULL`、`item_role = 'SELLABLE'`、`quantity > 0`，因此只统计收费售卖行，套餐配餐子行（`COMPONENT`）不计入销量。
+- 粒度：一行代表一个商品，按 `product_id` 分组，`SUM(quantity)` 为该商品已结算销售数量。
+- 商品名：`v_settled_sales_line.product_name` 已给出商品名，可直接使用；为与 `Product` 主数据核对，用 `LEFT JOIN Product p ON p.product_id = s.product_id` 取 `p.product_name`，保留视图中有销售但主数据缺失的商品行（不因内连接丢行）。
+- 排序与并列规则：按销量 `DESC` 取前 5；销量并列时以 `product_id ASC` 作为确定性次序，保证结果稳定可复现。
+- 未限定日期，故不加日期过滤；未限定商品状态，故不加 `Product.status` 过滤。
+
+【SQL】
+```sql
+SELECT TOP (5)
+    s.product_id,
+    COALESCE(p.product_name, s.product_name) AS product_name,
+    SUM(s.quantity) AS total_quantity
+FROM v_settled_sales_line AS s
+LEFT JOIN Product AS p
+    ON p.product_id = s.product_id
+GROUP BY s.product_id, COALESCE(p.product_name, s.product_name)
+ORDER BY SUM(s.quantity) DESC, s.product_id ASC;
+```

@@ -1,0 +1,7 @@
+{
+  "question": "Q02",
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "started_at": "2026-12-18T10:44:34+0800",
+  "prompt": "result\\stage4\\nl2sql-round1\\Q02.prompt.txt"
+}

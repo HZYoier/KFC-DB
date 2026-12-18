@@ -1,0 +1,19 @@
+【使用表】`ReplenishmentSuggestion`、`Ingredient`
+【参数】无
+【口径与字典值】`suggestion_status` 取 `PENDING`（待提交）与 `SUBMITTED`（待审批），排除 `APPROVED`、`REJECTED`、`CLOSED`；`current_qty`、`suggested_qty` 直接取建议记录中的快照值，不用实时库存替换；按 `replenishment_suggestion_id` 关联 `Ingredient` 取原料名称与单位；按建议 ID 升序输出。
+【SQL】
+```sql
+SELECT
+    rs.replenishment_suggestion_id,
+    rs.ingredient_id,
+    i.ingredient_name,
+    i.unit_name,
+    rs.current_qty,
+    rs.suggested_qty,
+    rs.suggestion_status
+FROM ReplenishmentSuggestion AS rs
+INNER JOIN Ingredient AS i
+    ON i.ingredient_id = rs.ingredient_id
+WHERE rs.suggestion_status IN ('PENDING', 'SUBMITTED')
+ORDER BY rs.replenishment_suggestion_id;
+```

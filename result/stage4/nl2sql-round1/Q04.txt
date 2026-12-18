@@ -1,0 +1,15 @@
+【使用表】`v_settled_sales_line`、`ProductCategory`、`Category`
+【关键条件】以 `v_settled_sales_line` 作为已结算售卖行来源（已含 `PICKED_UP`/`COMPLETED`、`completed_at` 非空、`SELLABLE`、`quantity>0` 口径）；通过 `product_id` 关联 `ProductCategory`，再通过 `category_id` 关联 `Category`；按 `Category.category_name` 分组汇总 `net_amount`；按分类名称升序排序。
+【SQL】
+```sql
+SELECT
+    c.category_name,
+    SUM(s.net_amount) AS net_sales_amount
+FROM v_settled_sales_line AS s
+JOIN ProductCategory AS pc
+    ON pc.product_id = s.product_id
+JOIN Category AS c
+    ON c.category_id = pc.category_id
+GROUP BY c.category_name
+ORDER BY c.category_name ASC;
+```

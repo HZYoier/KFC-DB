@@ -1,0 +1,12 @@
+【使用表】`Product`
+【关键条件】`Product.status = 'ACTIVE'`；按 `product_id` 升序排序；返回商品编号、商品名称、标准价 `base_price`。
+【SQL】
+```sql
+SELECT
+    product_id,
+    product_name,
+    base_price
+FROM Product
+WHERE status = 'ACTIVE'
+ORDER BY product_id ASC;
+```

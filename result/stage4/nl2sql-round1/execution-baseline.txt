@@ -1,0 +1,92 @@
+# NL2SQL round 1 execution baseline
+# database=KFC_DB schema_version=v1.1 sql_server=17.0.1000.7 server=localhost (本机 SQL Server)
+# mode=SELECT only; caller parameters declared only for the test batch
+
+[Q01] rows=6 | params: none
+columns: product_id | product_name | base_price
+row 1: 1 | 香辣鸡腿堡 | 19.00
+row 2: 2 | 劲脆鸡腿堡 | 17.50
+row 3: 3 | 薯条(中) | 12.00
+row 4: 4 | 可乐(中) | 9.00
+row 5: 5 | 双人分享餐 | 45.00
+row 6: 6 | 鲜蔬沙拉 | 14.00
+
+[Q02] rows=1 | params: @start_date DATE = '2026-10-01', @end_date DATE = '2026-10-31'
+columns: order_count | sales_quantity | net_sales_amount
+row 1: 2 | 2 | 28.90
+
+[Q02 alt] rows=1 | params: @start_date DATE = '2030-01-01', @end_date DATE = '2030-01-02' (alternate case)
+columns: order_count | sales_quantity | net_sales_amount
+row 1: 0 | 0 | 0.00
+
+[Q03] rows=1 | params: none
+columns: product_id | product_name | total_qty
+row 1: 1 | 香辣鸡腿堡 | 2
+
+[Q04] rows=1 | params: none
+columns: category_name | net_sales_amount
+row 1: 主餐 | 28.90
+
+[Q05] rows=3 | params: none
+columns: member_level_id | level_name | customer_count | avg_current_points
+row 1: 1 | 普通会员 | 1 | 28.000000
+row 2: 2 | 银卡会员 | 1 | 500.000000
+row 3: 3 | 金卡会员 | 1 | 1500.000000
+
+[Q06] rows=0 | params: none
+columns: order_no | level_name | product_name | quantity | unit_price | discount_rate | discount_amount
+(empty set)
+
+[Q07] rows=2 | params: none
+columns: fulfillment_method | order_count | total_amount_sum
+row 1: DELIVERY | 1 | 19.00
+row 2: PICKUP | 1 | 9.90
+
+[Q08] rows=1 | params: none
+columns: payment_method | success_payment_count | total_paid_amount | total_refunded_amount
+row 1: CASH | 2 | 28.90 | 0.00
+
+[Q09] rows=3 | params: none
+columns: combo_product_id | combo_product_name | child_product_id | child_product_name | component_quantity
+row 1: 5 | 双人分享餐 | 1 | 香辣鸡腿堡 | 1
+row 2: 5 | 双人分享餐 | 2 | 劲脆鸡腿堡 | 1
+row 3: 5 | 双人分享餐 | 4 | 可乐(中) | 2
+
+[Q10] rows=4 | params: @product_id BIGINT = 1
+columns: ingredient_id | ingredient_name | unit_name | usage_qty
+row 1: 1 | 鸡腿肉 | 片 | 1.000
+row 2: 2 | 汉堡面包 | 片 | 1.000
+row 3: 3 | 生菜 | 克 | 30.000
+row 4: 4 | 沙拉酱 | 克 | 20.000
+
+[Q11] rows=0 | params: none
+columns: ingredient_id | ingredient_name | unit_name | ingredient_status | on_hand_qty | locked_qty | available_qty | safety_stock_qty | shortage_qty
+(empty set)
+
+[Q12] rows=0 | params: none
+columns: replenishment_suggestion_id | ingredient_id | ingredient_name | unit_name | current_qty | suggested_qty | suggestion_status
+(empty set)
+
+[Q13] rows=1 | params: none
+columns: purchase_order_id | purchase_order_no | ordered_qty | received_qty | outstanding_qty
+row 1: 1 | PO202610040001 | 2.000 | 2.000 | 0.000
+
+[Q14] rows=13 | params: none
+columns: ingredient_id | ingredient_name | unit_name | movement_type | total_on_hand_delta | total_locked_delta | movement_count | current_on_hand_qty | current_locked_qty
+row 1: 1 | 鸡腿肉 | 片 | CONSUME | -2.000 | -2.000 | 2 | 40.000 | 0.000
+row 2: 1 | 鸡腿肉 | 片 | LOCK | 0.000 | 3.000 | 3 | 40.000 | 0.000
+row 3: 1 | 鸡腿肉 | 片 | RECEIPT | 2.000 | 0.000 | 2 | 40.000 | 0.000
+row 4: 1 | 鸡腿肉 | 片 | RELEASE | 0.000 | -1.000 | 1 | 40.000 | 0.000
+row 5: 2 | 汉堡面包 | 片 | CONSUME | -2.000 | -2.000 | 2 | 398.000 | 0.000
+row 6: 2 | 汉堡面包 | 片 | LOCK | 0.000 | 3.000 | 3 | 398.000 | 0.000
+row 7: 2 | 汉堡面包 | 片 | RELEASE | 0.000 | -1.000 | 1 | 398.000 | 0.000
+row 8: 3 | 生菜 | 克 | CONSUME | -60.000 | -60.000 | 2 | 4940.000 | 0.000
+row 9: 3 | 生菜 | 克 | LOCK | 0.000 | 90.000 | 3 | 4940.000 | 0.000
+row 10: 3 | 生菜 | 克 | RELEASE | 0.000 | -30.000 | 1 | 4940.000 | 0.000
+row 11: 4 | 沙拉酱 | 克 | CONSUME | -40.000 | -40.000 | 2 | 7960.000 | 0.000
+row 12: 4 | 沙拉酱 | 克 | LOCK | 0.000 | 60.000 | 3 | 7960.000 | 0.000
+row 13: 4 | 沙拉酱 | 克 | RELEASE | 0.000 | -20.000 | 1 | 7960.000 | 0.000
+
+[Q15] rows=0 | params: none
+columns: order_no | order_status | total_amount | ordered_at
+(empty set)

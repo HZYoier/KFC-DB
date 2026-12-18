@@ -1,0 +1,17 @@
+【使用表】`MemberLevel`、`Customer`
+【参数】无
+【口径与字典值】以 `MemberLevel` 为主表按 `member_level_id` 分组，`LEFT JOIN Customer` 保留无顾客的等级；顾客侧只统计 `Customer.status = 'ACTIVE'` 的启用顾客，该过滤放在 `ON` 中，避免把无顾客等级过滤掉。人数用 `COUNT(c.customer_id)`（无顾客为 0），平均积分用 `AVG(c.current_points)`（无顾客为 NULL）。`Customer.member_level_id` 可为空，未挂等级的顾客不计入任何等级，因此各等级人数合计等于启用且已挂等级的顾客数；若需与全部启用顾客行数核对，需另计 `member_level_id IS NULL` 的启用顾客。按 `member_level_id` 排序。
+【SQL】
+```sql
+SELECT
+    ml.member_level_id,
+    ml.level_name,
+    COUNT(c.customer_id) AS customer_count,
+    AVG(c.current_points) AS avg_current_points
+FROM MemberLevel AS ml
+LEFT JOIN Customer AS c
+    ON c.member_level_id = ml.member_level_id
+   AND c.status = 'ACTIVE'
+GROUP BY ml.member_level_id, ml.level_name
+ORDER BY ml.member_level_id;
+```

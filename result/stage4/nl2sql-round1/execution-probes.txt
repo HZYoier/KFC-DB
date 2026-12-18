@@ -1,0 +1,37 @@
+# NL2SQL round 1 rolled-back probes
+# database=KFC_DB schema_version=v1.1
+# each probe: mutate inside a transaction, run generated SQL, ROLLBACK, verify originals
+
+[Q04] probe=product 3 (two categories, primary=小食饮品) becomes a settled sale
+[Q04 probe] rows=2 | params: none
+columns: category_name | net_sales_amount
+row 1: 小食饮品 | 9.90
+row 2: 主餐 | 28.90
+rollback_verified=True (restored value=1)
+
+[Q05] probe=two ACTIVE customers in level 1 have 28 and 29 points (true mean 28.5)
+[Q05 probe] rows=3 | params: none
+columns: member_level_id | level_name | customer_count | avg_current_points
+row 1: 1 | 普通会员 | 2 | 28.500000
+row 2: 2 | 银卡会员 | 0 | 0.000000
+row 3: 3 | 金卡会员 | 1 | 1500.000000
+rollback_verified=True (restored value='2|500|28')
+
+[Q06] probe=existing ordering customer 1 is a 金卡会员
+[Q06 probe] rows=0 | params: none
+columns: order_no | level_name | product_name | quantity | unit_price | discount_rate | discount_amount
+(empty set)
+rollback_verified=True (restored value=1)
+
+[Q08] probe=second CASH payment is fully refunded (status=REFUNDED, refunded=paid)
+[Q08 probe] rows=1 | params: none
+columns: payment_method | success_payment_count | total_paid_amount | total_refunded_amount
+row 1: CASH | 1 | 9.90 | 0.00
+rollback_verified=True (restored value='SUCCESS')
+
+[Q11] probe=ingredient 2 locked so available 37 < safety 40 while on_hand 398; a temporary ingredient has no Inventory row
+[Q11 probe] rows=2 | params: none
+columns: ingredient_id | ingredient_name | unit_name | ingredient_status | on_hand_qty | locked_qty | available_qty | safety_stock_qty | shortage_qty
+row 1: 20 | __NL2SQL_PROBE_ING__ | 克 | ACTIVE | 0.000 | 0.000 | 0.000 | 10.000 | 10.000
+row 2: 2 | 汉堡面包 | 片 | ACTIVE | 398.000 | 361.000 | 37.000 | 40.000 | 3.000
+rollback_verified=True (restored value='0|0.000')

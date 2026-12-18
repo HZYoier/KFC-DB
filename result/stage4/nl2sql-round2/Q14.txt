@@ -1,0 +1,38 @@
+【使用表】
+- `InventoryMovement`：库存流水事实表，按 `ingredient_id`、`movement_type` 分组，对 `on_hand_delta`、`locked_delta` 做有符号求和。
+- `Ingredient`：原料主数据，用于输出原料名称、单位，并以 `LEFT JOIN` 保留没有流水的原料（空组保留）。
+- `Inventory`：库存表，仅用于说明期初量口径；本查询不连接它，避免把期初量混入流水汇总。
+
+【参数】
+无
+
+【口径与字典值】
+- 事实粒度为“原料 × 流水类型”，一行代表某原料在某 `movement_type` 下的流水变动合计。
+- `movement_type` 取值为 `LOCK`、`RELEASE`、`CONSUME`、`ADJUSTMENT`、`RECEIPT`；不硬编码过滤，直接按实际存储值分组。
+- `on_hand_delta`、`locked_delta` 本身为有符号变化量，直接 `SUM` 累加，不再取绝对值或改符号。
+- 以 `Ingredient` 为左表 `LEFT JOIN InventoryMovement`，把流水过滤条件放在 `ON` 中，保留无流水的原料；无流水时合计用 `COALESCE` 归零。
+- 不连接 `SalesOrderItem`、`v_order_inventory_trace` 等明细，避免行数放大。
+- 不额外加 `Ingredient.status` 过滤（题面未要求仅启用原料）。
+- 排序：按 `ingredient_id` 升序，再按 `movement_type` 升序，保证结果稳定。
+
+【SQL】
+```sql
+SELECT
+    i.ingredient_id,
+    i.ingredient_name,
+    i.unit_name,
+    m.movement_type,
+    COALESCE(SUM(m.on_hand_delta), 0) AS total_on_hand_delta,
+    COALESCE(SUM(m.locked_delta), 0) AS total_locked_delta
+FROM Ingredient AS i
+LEFT JOIN InventoryMovement AS m
+    ON m.ingredient_id = i.ingredient_id
+GROUP BY
+    i.ingredient_id,
+    i.ingredient_name,
+    i.unit_name,
+    m.movement_type
+ORDER BY
+    i.ingredient_id ASC,
+    m.movement_type ASC;
+```

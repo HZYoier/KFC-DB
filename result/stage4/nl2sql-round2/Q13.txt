@@ -1,0 +1,17 @@
+【使用表】`PurchaseOrder`、`PurchaseOrderItem`
+【参数】无
+【口径与字典值】以 `PurchaseOrder` 为采购单头、`PurchaseOrderItem` 为明细，按 `purchase_order_id` 分组汇总。`ordered_qty` 为订购量合计，`received_qty` 为已收量合计，未收量 = `ordered_qty - received_qty`。不按 `purchase_status` 过滤，因此已收齐（未收 0）和部分收货的采购单都会保留；不关联库存流水，避免重复放大订购量。按 `purchase_order_id` 升序排列。
+【SQL】
+```sql
+SELECT
+    po.purchase_order_id,
+    po.purchase_order_no,
+    SUM(poi.ordered_qty) AS ordered_qty,
+    SUM(poi.received_qty) AS received_qty,
+    SUM(poi.ordered_qty) - SUM(poi.received_qty) AS outstanding_qty
+FROM PurchaseOrder AS po
+LEFT JOIN PurchaseOrderItem AS poi
+    ON poi.purchase_order_id = po.purchase_order_id
+GROUP BY po.purchase_order_id, po.purchase_order_no
+ORDER BY po.purchase_order_id;
+```

@@ -1,0 +1,32 @@
+【使用表】`SalesOrder`、`SalesOrderItem`、`Product`、`Customer`、`MemberLevel`
+【关键条件】
+- 连接：`SalesOrderItem.order_id = SalesOrder.order_id`；`SalesOrderItem.product_id = Product.product_id`；`SalesOrder.customer_id = Customer.customer_id`；`Customer.member_level_id = MemberLevel.member_level_id`。
+- 会员等级：`MemberLevel.level_name IN ('金卡','银卡')`（按等级名称筛选；若实际等级名不同需按字典值调整）。
+- 只取收费售卖行：`SalesOrderItem.item_role = 'SELLABLE'`，排除套餐 `COMPONENT` 子行。
+- 折扣口径：直接取 `SalesOrderItem.discount_rate`、`SalesOrderItem.discount_amount` 下单快照，不用当前促销价回算。
+- 未限定订单状态与日期（问题未给出），如需仅统计已结算订单可再加 `order_status IN ('PICKED_UP','COMPLETED') AND completed_at IS NOT NULL`。
+- 排序：按订单号、订单明细 ID 升序，保证结果可核对。
+
+【SQL】
+```sql
+SELECT
+    so.order_no,
+    ml.level_name,
+    p.product_name,
+    soi.quantity,
+    soi.unit_price,
+    soi.discount_rate,
+    soi.discount_amount
+FROM SalesOrder AS so
+JOIN SalesOrderItem AS soi
+    ON soi.order_id = so.order_id
+JOIN Product AS p
+    ON p.product_id = soi.product_id
+JOIN Customer AS c
+    ON c.customer_id = so.customer_id
+JOIN MemberLevel AS ml
+    ON ml.member_level_id = c.member_level_id
+WHERE soi.item_role = 'SELLABLE'
+  AND ml.level_name IN ('金卡', '银卡')
+ORDER BY so.order_no ASC, soi.order_item_id ASC;
+```

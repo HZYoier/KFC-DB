@@ -1,0 +1,20 @@
+【使用表】`v_settled_sales_line`（已结算销售明细，已限定 `PICKED_UP`/`COMPLETED`、`completed_at` 非空、`SELLABLE`、`quantity>0`）；`Product`（取商品名，按 `product_id` 关联）。
+
+【关键条件】
+- 销售口径：直接使用 `v_settled_sales_line`，其已内置订单终态、`SELLABLE` 收费行、`quantity>0` 过滤，无需再叠加 `COMPONENT` 行。
+- 聚合口径：按 `product_id` 汇总 `SUM(quantity)` 作为销量。
+- 排序与并列：`ORDER BY total_qty DESC, product_id ASC`，销量并列时按 `product_id` 升序稳定排序；`TOP 5` 取前 5 名。
+- 连接：`v_settled_sales_line.product_id = Product.product_id`（内连接，仅保留商品主数据存在的商品）。
+
+【SQL】
+```sql
+SELECT TOP (5)
+    p.product_id,
+    p.product_name,
+    SUM(v.quantity) AS total_qty
+FROM v_settled_sales_line AS v
+INNER JOIN Product AS p
+    ON p.product_id = v.product_id
+GROUP BY p.product_id, p.product_name
+ORDER BY total_qty DESC, p.product_id ASC;
+```

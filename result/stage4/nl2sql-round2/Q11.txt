@@ -1,0 +1,27 @@
+【使用表】
+- `v_inventory_available`：库存看板视图，提供 `ingredient_id`、`ingredient_name`、`unit_name`、`available_qty`（= `on_hand_qty - locked_qty`）、`safety_stock_qty`；缺库存行的原料按视图补零口径已包含在视图中。
+- 不额外连接 `Ingredient`：视图已带出原料名称、单位与安全线，避免重复连接放大行数。
+
+【参数】
+无
+
+【口径与字典值】
+- 可售量口径：`available_qty`（视图内为 `on_hand_qty - locked_qty`），不使用 `is_low_stock`（该标记按现有量判断，锁库导致可售量跌破安全线时可能仍为 0）。
+- 筛选条件：`available_qty < safety_stock_qty`。
+- 缺口：`safety_stock_qty - available_qty`，保留 `DECIMAL(12,3)` 精度。
+- 题面未要求限定原料启停状态，故不加 `ingredient_status` 过滤。
+- 结果一行代表一个原料；按缺口降序、原料编号升序排列，便于核对。
+
+【SQL】
+```sql
+SELECT
+    v.ingredient_id,
+    v.ingredient_name,
+    v.unit_name,
+    v.available_qty,
+    v.safety_stock_qty,
+    CAST(v.safety_stock_qty - v.available_qty AS DECIMAL(12,3)) AS shortage_qty
+FROM v_inventory_available AS v
+WHERE v.available_qty < v.safety_stock_qty
+ORDER BY shortage_qty DESC, v.ingredient_id ASC;
+```

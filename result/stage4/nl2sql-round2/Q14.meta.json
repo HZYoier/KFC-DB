@@ -1,0 +1,20 @@
+{
+  "question": "Q14",
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "started_at": "2026-12-18T10:49:38+0800",
+  "finished_at": "2026-12-18T10:49:42+0800",
+  "duration_ms": 3504,
+  "usage": {
+    "prompt_tokens": 15189,
+    "completion_tokens": 521,
+    "total_tokens": 15710,
+    "prompt_tokens_details": {
+      "cached_tokens": 6528
+    },
+    "prompt_cache_hit_tokens": 6528,
+    "prompt_cache_miss_tokens": 8661
+  },
+  "prompt_template": "docs\\stage4\\prompt-v2.md",
+  "prompt": "result\\stage4\\nl2sql-round2\\Q14.prompt.txt"
+}

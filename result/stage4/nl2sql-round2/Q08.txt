@@ -1,0 +1,15 @@
+【使用表】`Payment`
+【参数】无
+【口径与字典值】按 `Payment.payment_method` 分组，一行代表一种支付方式。资金样本范围为 `payment_status IN ('SUCCESS','REFUNDED')`：`SUCCESS` 为支付成功后当前未退款，`REFUNDED` 为曾成功、后已全额退款，二者均属成功支付记录；`PENDING`、`VOIDED` 不计入。成功支付笔数 = 该范围内记录数（`COUNT(*)`），实付合计 = `SUM(paid_amount)`，退款合计 = `SUM(refunded_amount)`。未限定日期，不加日期过滤。按支付方式名称排序，保证结果稳定。
+【SQL】
+```sql
+SELECT
+    p.payment_method,
+    COUNT(*) AS success_payment_count,
+    SUM(p.paid_amount) AS total_paid_amount,
+    SUM(p.refunded_amount) AS total_refunded_amount
+FROM Payment AS p
+WHERE p.payment_status IN ('SUCCESS', 'REFUNDED')
+GROUP BY p.payment_method
+ORDER BY p.payment_method;
+```

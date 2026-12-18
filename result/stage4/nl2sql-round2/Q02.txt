@@ -1,0 +1,13 @@
+【使用表】`v_settled_sales_line`
+【参数】`@start_date`（date，区间起始日，含）；`@end_date`（date，区间结束日，含）
+【口径与字典值】只统计已结算销售，直接读 `v_settled_sales_line`（该视图已限定 `order_status IN ('PICKED_UP','COMPLETED')`、`completed_at IS NOT NULL`、`item_role = 'SELLABLE'`、`quantity > 0`）。日期按完成时间 `completed_at` 过滤，采用半开区间 `completed_at >= @start_date AND completed_at < DATEADD(DAY, 1, @end_date)`。订单数按 `order_id` 去重计数；销售数量为售卖行 `quantity` 求和；净销售额为 `net_amount` 求和。标量聚合在空区间时用 `ISNULL` 归一为 0。
+【SQL】
+```sql
+SELECT
+    ISNULL(COUNT(DISTINCT order_id), 0) AS order_count,
+    ISNULL(SUM(quantity), 0) AS sales_qty,
+    ISNULL(SUM(net_amount), 0) AS net_sales_amount
+FROM v_settled_sales_line
+WHERE completed_at >= @start_date
+  AND completed_at < DATEADD(DAY, 1, @end_date);
+```

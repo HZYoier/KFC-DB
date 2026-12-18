@@ -1,0 +1,17 @@
+【使用表】`ProductBom`、`Ingredient`、`Product`
+【关键条件】按 `Product.product_id = @product_id` 过滤；`ProductBom.product_id = Product.product_id` 且 `ProductBom.ingredient_id = Ingredient.ingredient_id`；返回原料名、单位、单份用量 `usage_qty`；商品不存在时结果为空；按 `ingredient_id` 排序保证稳定输出。
+【SQL】
+```sql
+SELECT
+    i.ingredient_id,
+    i.ingredient_name,
+    i.unit_name,
+    pb.usage_qty
+FROM ProductBom AS pb
+INNER JOIN Product AS p
+    ON p.product_id = pb.product_id
+INNER JOIN Ingredient AS i
+    ON i.ingredient_id = pb.ingredient_id
+WHERE p.product_id = @product_id
+ORDER BY i.ingredient_id;
+```

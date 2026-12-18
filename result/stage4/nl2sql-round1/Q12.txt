@@ -1,0 +1,18 @@
+【使用表】`ReplenishmentSuggestion`、`Ingredient`
+【关键条件】`suggestion_status IN ('PENDING','SUBMITTED')`；按 `ingredient_id` 关联原料；`current_qty`、`suggested_qty` 取建议记录快照，不取实时库存；按建议 ID 排序。
+【SQL】
+```sql
+SELECT
+    rs.replenishment_suggestion_id,
+    rs.ingredient_id,
+    i.ingredient_name,
+    i.unit_name,
+    rs.current_qty,
+    rs.suggested_qty,
+    rs.suggestion_status
+FROM ReplenishmentSuggestion AS rs
+INNER JOIN Ingredient AS i
+    ON i.ingredient_id = rs.ingredient_id
+WHERE rs.suggestion_status IN ('PENDING', 'SUBMITTED')
+ORDER BY rs.replenishment_suggestion_id;
+```

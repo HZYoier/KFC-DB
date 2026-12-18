@@ -1,0 +1,16 @@
+【使用表】`MemberLevel`、`Customer`
+【关键条件】以 `MemberLevel` 为主表左连接 `Customer`（`Customer.member_level_id = MemberLevel.member_level_id`）；仅统计 `Customer.status = 'ACTIVE'` 的启用顾客；按 `MemberLevel.member_level_id`、`level_name` 分组；人数用 `COUNT(Customer.customer_id)`，平均积分用 `AVG(Customer.current_points)`（无顾客时为 NULL，可用 `ISNULL` 转 0）；按 `member_level_id` 排序。
+【SQL】
+```sql
+SELECT
+    ml.member_level_id,
+    ml.level_name,
+    COUNT(c.customer_id) AS customer_count,
+    ISNULL(AVG(CAST(c.current_points AS DECIMAL(12,2))), 0) AS avg_current_points
+FROM MemberLevel AS ml
+LEFT JOIN Customer AS c
+    ON c.member_level_id = ml.member_level_id
+   AND c.status = 'ACTIVE'
+GROUP BY ml.member_level_id, ml.level_name
+ORDER BY ml.member_level_id;
+```

@@ -1,0 +1,20 @@
+【使用表】`SalesOrder`
+
+【关键条件】
+- 按 `fulfillment_method` 分组（`PICKUP` 自取、`DELIVERY` 外送）。
+- 状态范围明确为已结算终态：`order_status IN ('PICKED_UP','COMPLETED')` 且 `completed_at IS NOT NULL`。
+- 统计口径：订单数 `COUNT(*)`，金额 `SUM(total_amount)`（订单头金额，不涉及明细行，故无需 `SELLABLE` 过滤）。
+- 两种履约方式合计等于该筛选范围的订单总数。
+
+【SQL】
+```sql
+SELECT
+    fulfillment_method,
+    COUNT(*) AS order_count,
+    SUM(total_amount) AS total_amount_sum
+FROM SalesOrder
+WHERE order_status IN ('PICKED_UP', 'COMPLETED')
+  AND completed_at IS NOT NULL
+GROUP BY fulfillment_method
+ORDER BY fulfillment_method;
+```

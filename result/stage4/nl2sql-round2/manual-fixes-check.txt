@@ -1,0 +1,18 @@
+# 次轮人工修订 SQL 的补充执行记录（不覆盖模型原始回答）
+# database=KFC_DB schema_version=v1.1
+# 对象：manual-fixes.md 中的 Q05、Q14 修订版原文；只读基线 + Q05 单事务探针后回滚
+
+manual Q05 baseline rows:
+1 | 普通会员 | 1 | 28.000000
+2 | 银卡会员 | 1 | 500.000000
+3 | 金卡会员 | 1 | 1500.000000
+
+manual Q14 baseline rows=13 null_type_rows=0
+first row: 1 | 鸡腿肉 | 片 | CONSUME | -2.000 | -2.000
+
+manual Q05 probe: two ACTIVE customers in level 1 with points 28 and 29 (true mean 28.5)
+columns: member_level_id | level_name | customer_count | avg_current_points
+row 1: 1 | 普通会员 | 2 | 28.500000
+row 2: 2 | 银卡会员 | 0 | 0.000000
+row 3: 3 | 金卡会员 | 1 | 1500.000000
+after rollback customer2 member_level_id=2 current_points=500 (original restored)

@@ -1,0 +1,15 @@
+【使用表】`Customer`、`SalesOrder`
+【关键条件】`Customer.mobile` 精确匹配给定手机号；通过 `SalesOrder.customer_id = Customer.customer_id` 关联；按 `SalesOrder.ordered_at DESC` 倒序，`order_id DESC` 作为并列时的稳定排序键；手机号不存在时自然返回空集。
+【SQL】
+```sql
+SELECT
+    so.order_no,
+    so.order_status,
+    so.total_amount,
+    so.ordered_at
+FROM SalesOrder AS so
+INNER JOIN Customer AS c
+    ON c.customer_id = so.customer_id
+WHERE c.mobile = '13800000000'
+ORDER BY so.ordered_at DESC, so.order_id DESC;
+```

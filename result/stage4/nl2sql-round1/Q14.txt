@@ -1,0 +1,30 @@
+【使用表】`InventoryMovement`、`Ingredient`、`Inventory`
+【关键条件】按 `InventoryMovement.ingredient_id`、`movement_type` 分组；`on_hand_delta`、`locked_delta` 为有符号变化量，直接 `SUM`；通过 `ingredient_id` 关联 `Ingredient` 取名称/单位，关联 `Inventory` 取当前库存作对照；按 `ingredient_id`、`movement_type` 排序。不使用订单追溯视图汇总，避免连接放大流水。
+【SQL】
+```sql
+SELECT
+    m.ingredient_id,
+    i.ingredient_name,
+    i.unit_name,
+    m.movement_type,
+    SUM(m.on_hand_delta) AS total_on_hand_delta,
+    SUM(m.locked_delta) AS total_locked_delta,
+    COUNT(*) AS movement_count,
+    inv.on_hand_qty AS current_on_hand_qty,
+    inv.locked_qty AS current_locked_qty
+FROM InventoryMovement AS m
+INNER JOIN Ingredient AS i
+    ON i.ingredient_id = m.ingredient_id
+LEFT JOIN Inventory AS inv
+    ON inv.ingredient_id = m.ingredient_id
+GROUP BY
+    m.ingredient_id,
+    i.ingredient_name,
+    i.unit_name,
+    m.movement_type,
+    inv.on_hand_qty,
+    inv.locked_qty
+ORDER BY
+    m.ingredient_id ASC,
+    m.movement_type ASC;
+```

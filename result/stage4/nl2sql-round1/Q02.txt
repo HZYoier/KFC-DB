@@ -1,0 +1,20 @@
+【使用表】`v_settled_sales_line`（已结算销售明细视图，已内置 `PICKED_UP`/`COMPLETED`、`completed_at IS NOT NULL`、`SELLABLE`、`quantity > 0` 口径）
+
+【关键条件】
+- 日期区间按完成时间 `completed_at` 过滤：`completed_at >= @start_date AND completed_at < DATEADD(DAY, 1, @end_date)`，避免 `BETWEEN` 边界歧义。
+- 订单数：`COUNT(DISTINCT order_id)`，同一订单多行售卖明细只计一次。
+- 销售数量：`SUM(quantity)`，仅售卖行（视图已排除 `COMPONENT` 组件行）。
+- 净销售额：`SUM(net_amount)`，即行净额（毛额减折扣）。
+- 空区间时聚合返回 `NULL`，用 `ISNULL(..., 0)` 归一为 0/0/0。
+- 参数 `@start_date`、`@end_date` 为 `DATE` 类型，由调用方传入，不在 SQL 中写死。
+
+【SQL】
+```sql
+SELECT
+    ISNULL(COUNT(DISTINCT order_id), 0) AS order_count,
+    ISNULL(SUM(quantity), 0)            AS sales_quantity,
+    ISNULL(SUM(net_amount), 0)          AS net_sales_amount
+FROM v_settled_sales_line
+WHERE completed_at >= @start_date
+  AND completed_at <  DATEADD(DAY, 1, @end_date);
+```
