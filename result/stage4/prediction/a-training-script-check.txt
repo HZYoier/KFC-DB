@@ -1,0 +1,64 @@
+# A 侧训练脚本交接项修复与实测记录（2026-12-20）
+# 一次性库 KFC_DB_A_PREDTEST：由本机 KFC_DB v1.1 COPY_ONLY 备份还原，只在副本部署 C 的 v1.2（原始 run_stage4.sql 仅替换 USE 目标）与 v1.3（原始 33 仅替换 USE 目标）。
+# 固定 CSV 只验证脚本/接口/取整，不是 B 的日销量数据集，也不代表模型效果。
+
+[unit] python -m unittest tests/stage4/test_train_predict.py -v
+Ran 12 tests
+OK
+
+[case A] 90 天固定需求：商品 1 每日 1、商品 5 每日 5，2026-09-19..2026-12-17；--csv a-fixed.csv --dataset-version a-fixed-v1 --write
+writeback run_id=1 status=SUCCESS failure_reason=None
+prediction_date=2026-12-18 products=2
+exit=0
+prediction_run:
+  run_id=1 prediction_date=2026-12-18 train_start=2026-09-19 train_end=2026-11-27 dataset_version=a-fixed-v1 model=LinearRegression version=1 status=SUCCESS failure_reason=NULL
+prediction_result (raw -> predicted -> rounded):
+  product 1: raw=1.000000000 predicted=1.000000000 rounded=1
+  product 5: raw=5.000000000 predicted=5.000000000 rounded=5
+prediction_suggestion:
+  ingredient 1: demand=11.000 safety=40.000 available=40.000 suggested=11.000
+  ingredient 2: demand=11.000 safety=40.000 available=398.000 suggested=0.000
+  ingredient 3: demand=280.000 safety=500.000 available=4940.000 suggested=0.000
+  ingredient 4: demand=245.000 safety=800.000 available=7960.000 suggested=0.000
+  ingredient 6: demand=3000.000 safety=2000.000 available=20000.000 suggested=0.000
+人工核对：固定需求不再被浮点尾差抬高取整；2 个商品 raw=predicted=rounded = 1/5。原料 1 需求 = 1×1(单品BOM) + 5×2(套餐展开)=11，建议 = max(0,11+40-40)=11；原料 2 可售 398 足够，建议 0。
+
+[case B] 负原值：商品 1，60 天，sold_qty=max(0,int(30*sin(2*pi*i/7)))，2026-09-01..2026-10-30；--test-days 5 --dataset-version a-negative-v1 --write
+writeback run_id=2 status=SUCCESS failure_reason=None
+prediction_date=2026-10-31 products=1
+exit=0
+prediction_result (raw -> predicted -> rounded):
+  product 1: raw=-3.298610366 predicted=0E-9 rounded=0
+prediction_suggestion:
+  ingredient 1: demand=0.000 safety=40.000 available=40.000 suggested=0.000
+  ingredient 2: demand=0.000 safety=40.000 available=398.000 suggested=0.000
+  ingredient 3: demand=0.000 safety=500.000 available=4940.000 suggested=0.000
+  ingredient 4: demand=0.000 safety=800.000 available=7960.000 suggested=0.000
+JSON 对照：results[0] raw_qty=-3.298610366、predicted_qty=0.0、rounded_qty=0，含 8 个系数；evaluation[0] train_rows=25/test_rows=5，5 条 test_predictions 每条含 sale_date/actual_qty/predicted_raw/predicted_qty，其中 1 条 predicted_raw<0，全部 predicted_qty>=0。数据库 raw_qty 与本地 JSON 到 9 位小数一致；负数原值未被截成 0。
+
+[case C] 训练样本不足：商品 1 仅 3 天 2026-12-01..03；--dataset-version a-short-fail --model-version short-v1 --write
+ERROR: PredictionError: 历史日期不足，至少需要 6 天数据
+writeback run_id=3 status=FAILED failure_reason=PredictionError: 历史日期不足，至少需要 6 天数据
+exit=1
+本地预测 JSON 未生成；FAILED 运行已持久化。
+prediction_run:
+  3 | 2026-12-04 | 2026-12-01 | 2026-12-03 | a-short-fail | short-v1 | FAILED | PredictionError: 历史日期不足，至少需要 6 天数据
+detail rows for FAILED run3: result=0 usage=0 suggestion=0
+说明：未拟合模型时 FAILED 行的 train_start/train_end 记录已观测数据范围，仅用于诊断，不冒充实测拟合区间。
+
+[case D] 写回被数据库拒绝：30 天商品 999（Product 不存在）；--dataset-version a-db-reject --model-version reject-v1 --write
+ERROR: 写回失败: ... FOREIGN KEY 约束 ... dbo.Product, column product_id ...
+exit=1
+  run_id=4 dataset_version=a-db-reject status=FAILED failure_reason=INSERT 语句与 FOREIGN KEY 约束"FK__predictio__produ__62108194"冲突。该冲突发生于数据库"KFC_DB_A_PREDTEST"，表"dbo.Product", column 'product_id'。
+runs for a-db-reject=1; detail rows for run4: result=0 usage=0 suggestion=0
+说明：写回校验失败由 sp_write_prediction 自行记 FAILED 并抛错，脚本只报告，不再次登记，所以恰有 1 条失败运行、0 条明细。
+
+[case E] 将 run1 交给 C 的 v1.3 回放（仅副本；两个过程调用均成功）
+EXEC dbo.sp_replay_prediction_receipt '20261218', 1, N'[1,5]' -> RECEIVED
+EXEC dbo.sp_replay_prediction_receipt '20261218', 2, N'[1,5]' -> SKIPPED
+feedback:
+  feedback 1: date=2026-12-18 ingredient=1 run=1 dataset=a-fixed-v1 suggested=11.000 actual=11.000 before=40.000 after=51.000 status=RECEIVED reason=按预测建议全量收货 suggestion_id=9 po_id=7 po_status=CLOSED movement_id=95 on_hand_delta=11.000
+  feedback 2: date=2026-12-18 ingredient=2 run=1 dataset=a-fixed-v1 suggested=0.000 actual=0.000 before=398.000 after=398.000 status=SKIPPED reason=库存充足 suggestion_id=None po_id=None po_status=None movement_id=None on_hand_delta=None
+inventory ingredient1 after replay: on_hand=51.000 locked=0.000
+说明：新脚本将固定需求取整为 1 与 5，v1.3 据同一 run1 生成建议并收货原料1 11 片，库存40->51，采购单CLOSED且流水+11；原料2建议为0只记SKIPPED，不改库存。C 原记录中旧脚本浮点尾差给出 rounded=2/6、建议14；本次复验证明噪声处理已消除该多补。
+

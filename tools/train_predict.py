@@ -14,9 +14,21 @@ Examples (from the repository root):
     # read B's database table and call C's sp_write_prediction
     python tools/train_predict.py --server localhost --write
 
+The JSON output records each next-day model value, per-product coefficients (or
+the mean fallback), aggregate test MAE/RMSE, and the chronological test rows
+with actual_qty, predicted_raw and non-negative predicted_qty. Negative raw
+values are preserved; predicted_qty floors them at zero and rounded_qty applies
+ceiling only after suppressing floating noise near an integer.
+
 The database write uses C's `dbo.sp_write_prediction` contract in
-docs/stage4/c-prediction-writeback.md. The script never stores DB passwords or
-API keys; set KFC_STAGE4_DB_USER / KFC_STAGE4_DB_PASSWORD in the environment
+docs/stage4/c-prediction-writeback.md. With `--write`, a training/prediction
+failure after rows were loaded also calls that entry with expected_count=0,
+NULL results and a sanitized non-empty failure_reason, so the FAILED run is
+retrievable; the command still exits 1. A database-side writeback rejection is
+already recorded by the procedure and is not registered a second time. A
+connection failure before rows/metadata exist cannot be written to that same
+database and is reported on stdout only. The script never stores DB passwords
+or API keys; set KFC_STAGE4_DB_USER / KFC_STAGE4_DB_PASSWORD in the environment
 when the prediction_writer login is not a trusted connection.
 """
 
@@ -30,12 +42,23 @@ import os
 import re
 from dataclasses import dataclass
 from datetime import date, timedelta
+from decimal import Decimal, ROUND_CEILING, ROUND_HALF_EVEN
 from pathlib import Path
 from typing import Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TABLE = "dbo.Stage4DailySales"
 FEATURE_NAMES = ["intercept", "weekday", "weekend", "holiday", "lag1", "lag2", "lag3", "avg7"]
+# prediction_result.raw_qty is DECIMAL(19,9). Quantize locally to the same scale
+# so the value checked here is exactly what the procedure stores.
+RAW_QUANTUM = Decimal("0.000000001")
+MAX_ABS_RAW = Decimal("9999999999.999999999")
+# A float prediction 1.000000008 is numerical noise around one item, not a
+# request for a second item. Snap only a tiny relative neighbourhood of an
+# integer before CEILING, capped at 0.001 item; genuine fractions (1.2 -> 2)
+# stay intact.
+INTEGER_SNAP_REL_TOLERANCE = 1e-6
+INTEGER_SNAP_MAX_TOLERANCE = 1e-3
 
 
 class PredictionError(RuntimeError):
@@ -66,6 +89,47 @@ def _parse_bool(value) -> bool:
     if isinstance(value, bool):
         return value
     return str(value).strip().lower() in {"1", "true", "t", "yes", "y"}
+
+
+def normalize_raw(value: float) -> float:
+    """Return the finite model value at DECIMAL(19,9) scale without sign clipping.
+
+    Negative values remain negative in raw_qty; only derived predicted_qty is
+    floored at zero. Positive values within a relative 1e-6 neighbourhood of an
+    integer (capped at 0.001 item) are snapped to that integer to suppress
+    Gaussian-elimination noise.
+    """
+    value = float(value)
+    if not math.isfinite(value):
+        raise PredictionError("模型预测值不是有限数值")
+    if abs(value) > float(MAX_ABS_RAW):
+        raise PredictionError("模型预测值超出 prediction_result.raw_qty 的 DECIMAL(19,9) 范围")
+    if value > 0:
+        nearest = round(value)
+        tolerance = min(INTEGER_SNAP_MAX_TOLERANCE,
+                        INTEGER_SNAP_REL_TOLERANCE * max(1.0, abs(value)))
+        if abs(value - nearest) <= tolerance and nearest <= float(MAX_ABS_RAW):
+            value = float(nearest)
+    quantized = Decimal(str(value)).quantize(RAW_QUANTUM, rounding=ROUND_HALF_EVEN)
+    if abs(quantized) > MAX_ABS_RAW:
+        raise PredictionError("模型预测值超出 prediction_result.raw_qty 的 DECIMAL(19,9) 范围")
+    return 0.0 if quantized == 0 else float(quantized)
+
+
+def derived_quantities(raw_qty: float) -> tuple[float, int]:
+    """Distinguish raw_qty, non-negative predicted_qty, and ceiling rounded_qty."""
+    predicted_qty = max(0.0, raw_qty)
+    rounded_qty = int(Decimal(str(predicted_qty)).to_integral_value(rounding=ROUND_CEILING))
+    return predicted_qty, rounded_qty
+
+
+def model_details(model: Model) -> dict:
+    if model.coefficients is None:
+        return {"coefficients": None, "fallback_mean": normalize_raw(model.fallback)}
+    return {
+        "coefficients": {name: value for name, value in zip(FEATURE_NAMES, model.coefficients)},
+        "fallback_mean": None,
+    }
 
 
 def read_csv(path: Path, holiday_dates: set[date]) -> list[DailyRow]:
@@ -251,35 +315,48 @@ def train_and_predict(rows: list[DailyRow], test_days: int, prediction_date: dat
             raise PredictionError(f"商品 {product_id} 含预测日之后的数据")
         train_samples = [
             (features(product_id, day), float(row.sold_qty))
-            for day, row in history.items() if day <= train_end
+            for day, row in sorted(history.items()) if day <= train_end
         ]
-        test_samples = [
-            (features(product_id, date_), float(row.sold_qty))
-            for date_, row in history.items() if date_ >= test_start
-        ]
+        test_rows = [(date_, row) for date_, row in sorted(history.items()) if date_ >= test_start]
         if not train_samples:
             raise PredictionError(f"商品 {product_id} 没有训练数据")
         model = fit_model(train_samples)
-        y_hat = [max(0.0, model.predict(x)) for x, _ in test_samples]
-        y_true = [y for _, y in test_samples]
+        details = model_details(model)
+        test_predictions = []
+        y_hat = []
+        y_true = []
+        for date_, row in test_rows:
+            predicted_raw = normalize_raw(model.predict(features(product_id, date_)))
+            predicted_qty, _ = derived_quantities(predicted_raw)
+            y_hat.append(predicted_qty)
+            y_true.append(float(row.sold_qty))
+            test_predictions.append({
+                "sale_date": date_.isoformat(),
+                "actual_qty": int(row.sold_qty),
+                "predicted_raw": predicted_raw,
+                "predicted_qty": predicted_qty,
+            })
         if y_true:
             mae = sum(abs(a - b) for a, b in zip(y_true, y_hat)) / len(y_true)
             rmse = math.sqrt(sum((a - b) ** 2 for a, b in zip(y_true, y_hat)) / len(y_true))
         else:
             mae = rmse = 0.0
-        raw = max(0.0, model.predict(features(product_id, prediction_date)))
-        raw = round(raw, 9)
+        raw = normalize_raw(model.predict(features(product_id, prediction_date)))
+        predicted_qty, rounded_qty = derived_quantities(raw)
         predictions.append({
             "product_id": product_id,
             "raw_qty": raw,
-            "predicted_qty": max(0.0, raw),
-            "rounded_qty": int(math.ceil(max(0.0, raw))),
+            "predicted_qty": predicted_qty,
+            "rounded_qty": rounded_qty,
             "model": model.model_name,
+            **details,
         })
         evaluations.append({
             "product_id": product_id, "model": model.model_name,
-            "train_rows": len(train_samples), "test_rows": len(test_samples),
+            "train_rows": len(train_samples), "test_rows": len(test_rows),
             "mae": round(mae, 6), "rmse": round(rmse, 6),
+            "test_predictions": test_predictions,
+            **details,
         })
 
     return {
@@ -294,12 +371,15 @@ def train_and_predict(rows: list[DailyRow], test_days: int, prediction_date: dat
 
 def write_prediction(args: argparse.Namespace, payload: dict, results_json: str | None,
                      failure_reason: str | None = None) -> None:
+    """Call C's single writeback entry; failures pass 0 rows and a reason."""
+    failed = failure_reason is not None
     with closing(_connect(args)) as conn:
         cur = conn.cursor()
         params = [
             payload["prediction_date"], payload["train_start"], payload["train_end"],
             payload["dataset_version"], payload["model_name"], payload["model_version"],
-            len(payload["results"]), results_json, failure_reason,
+            0 if failed else len(payload["results"]),
+            None if failed else results_json, failure_reason,
         ]
         try:
             cur.execute(
@@ -311,6 +391,50 @@ def write_prediction(args: argparse.Namespace, payload: dict, results_json: str 
             print(f"writeback run_id={row[0]} status={row[1]} failure_reason={row[2]}")
         except Exception as exc:
             raise PredictionError(f"写回失败: {exc}") from None
+
+
+def failure_reason_text(exc: Exception, args: argparse.Namespace) -> str:
+    """Sanitize a training error for prediction_run.failure_reason (<= 2048 chars)."""
+    text = f"{type(exc).__name__}: {exc}"
+    secrets = [getattr(args, "password", ""), os.environ.get("KFC_STAGE4_DB_PASSWORD", "")]
+    for secret in secrets:
+        if secret:
+            text = text.replace(secret, "***")
+    text = re.sub(r"(?i)\b(pwd|password)\s*=\s*[^;\s]+", r"\1=***", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return (text or "Prediction failed before producing a result.")[:2048]
+
+
+def register_failure(args: argparse.Namespace, rows: list[DailyRow] | None, dataset_version: str | None,
+                     prediction_date: date | None, reason: str) -> None:
+    """Persist a FAILED run when input rows were loaded and metadata is known.
+
+    A connection/read failure before any rows or dates are available cannot be
+    registered through this same database entry; that pre-call failure is only
+    printed. A failure from sp_write_prediction itself is not logged twice:
+    C's procedure already records FAILED before rethrowing.
+    """
+    if not args.write:
+        return
+    if rows is None or dataset_version is None or prediction_date is None:
+        print("WARN: 运行元数据尚未确定，本次前置读取/参数失败未调用失败写回", flush=True)
+        return
+    observed = [row.sale_date for row in rows]
+    failed_payload = {
+        "prediction_date": prediction_date.isoformat(),
+        # No model was fitted. For a FAILED run these are the observed history
+        # bounds retained for diagnosis, not fabricated SUCCESS train bounds.
+        "train_start": min(observed).isoformat(),
+        "train_end": max(observed).isoformat(),
+        "dataset_version": dataset_version,
+        "model_name": args.model_name,
+        "model_version": args.model_version,
+        "results": [],
+    }
+    try:
+        write_prediction(args, failed_payload, None, failure_reason=reason)
+    except PredictionError as exc:
+        print(f"ERROR: 失败运行登记未完成: {exc}", flush=True)
 
 
 def main() -> int:
@@ -331,6 +455,9 @@ def main() -> int:
     parser.add_argument("--write", action="store_true", help="调用 C 的 sp_write_prediction 写回数据库")
     args = parser.parse_args()
 
+    rows: list[DailyRow] | None = None
+    dataset_version: str | None = None
+    prediction_date: date | None = None
     try:
         if args.csv:
             rows = read_csv(args.csv, set(args.holiday))
@@ -353,13 +480,22 @@ def main() -> int:
             [{"product_id": p["product_id"], "raw_qty": p["raw_qty"]} for p in result["results"]],
             ensure_ascii=False, separators=(",", ":"), allow_nan=False,
         )
-        if args.write:
-            write_prediction(args, result, results_json)
-        print(f"prediction_date={prediction_date} products={len(result['results'])} out={out}")
-        return 0
-    except PredictionError as exc:
-        print(f"ERROR: {exc}", flush=True)
+    except Exception as exc:
+        reason = failure_reason_text(exc, args)
+        print(f"ERROR: {reason}", flush=True)
+        register_failure(args, rows, dataset_version, prediction_date, reason)
         return 1
+
+    if args.write:
+        try:
+            write_prediction(args, result, results_json)
+        except PredictionError as exc:
+            # The procedure records FAILED for its own validation/database
+            # errors before rethrowing; connection loss is recorded by caller.
+            print(f"ERROR: {exc}", flush=True)
+            return 1
+    print(f"prediction_date={prediction_date} products={len(result['results'])} out={out}")
+    return 0
 
 
 if __name__ == "__main__":
