@@ -1,0 +1,14 @@
+Database: KFC_WEEK15_DATA
+Seed: 15026
+History: 2026-09-10 through 2026-12-08, 90 days, 6 products
+Source facts: 6000 orders, 7737 items, 540 ingredient-days
+Cancelled orders: 381
+Zero-sales product-days: 38
+Full: 540 rows; settled units: 7745
+Train: 432 rows, 2026-09-10 through 2026-11-20
+Test: 108 rows, 2026-11-21 through 2026-12-08
+Average weekday units/day (63 days): 77.68
+Average weekend units/day (26 days): 104.77
+Average holiday units/day (1 days): 127.00
+PASS: 90 consecutive days, unique product-day grid, zero-sales rows and chronological split
+PASS: independent sales reconciliation, opening capacity, ingredient consumption and inventory continuity

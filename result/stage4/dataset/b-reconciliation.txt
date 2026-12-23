@@ -1,0 +1,7 @@
+source=KFC_WEEK15_DATA target=KFC_B4_HANDOFF version=b4-sim15026-20261208-E9605F56612BCFC5DAD50652
+train=2026-09-10..2026-11-20 test=2026-11-21..2026-12-08
+products=6 rows=540 train=432 test=108 sold=7745 zero_rows=38
+weekday: days=63 mean_units=77.683
+weekend: days=26 mean_units=104.769
+holiday: days=1 mean_units=127.000
+RESULT: pass=3 fail=0

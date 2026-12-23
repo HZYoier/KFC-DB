@@ -1,0 +1,29 @@
+round=1 Q02=12 orders/24 units/577.17 net Q07=2 groups Q08=20 payments/0.00 refunded match=False Q09=3 components Q15=0 orders match=False
+round=2 Q02=12 orders/24 units/577.17 net Q07=2 groups Q08=26 payments/240.15 refunded match=True Q09=3 components Q15=13 orders match=True
+run=1 version=b4-settled-20261208-1BC804B3072D1A978F6526DD train=2026-09-10..2026-11-20 next=2026-12-09
+product=1 raw=0E-9 predicted=0E-9 rounded=0 MAE=0.388889 RMSE=1.080123
+product=2 raw=0E-9 predicted=0E-9 rounded=0 MAE=0.166667 RMSE=0.707107
+product=3 raw=0E-9 predicted=0E-9 rounded=0 MAE=0.166667 RMSE=0.707107
+product=4 raw=0E-9 predicted=0E-9 rounded=0 MAE=0.055556 RMSE=0.235702
+product=5 raw=0E-9 predicted=0E-9 rounded=0 MAE=0.444444 RMSE=1.105542
+product=6 raw=0E-9 predicted=0E-9 rounded=0 MAE=0.111111 RMSE=0.471405
+run=2 version=b4-sim15026-20261208-E9605F56612BCFC5DAD50652 train=2026-09-10..2026-11-20 next=2026-12-09
+product=1 raw=17.640549962 predicted=17.640549962 rounded=18 MAE=5.977525 RMSE=7.373313
+product=2 raw=15.914744975 predicted=15.914744975 rounded=16 MAE=4.495886 RMSE=5.914123
+product=3 raw=16.516226575 predicted=16.516226575 rounded=17 MAE=4.508007 RMSE=5.601624
+product=4 raw=12.852911621 predicted=12.852911621 rounded=13 MAE=4.495703 RMSE=5.37512
+product=5 raw=7.971048192 predicted=7.971048192 rounded=8 MAE=2.770343 RMSE=3.43737
+product=6 raw=7.050608658 predicted=7.050608658 rounded=8 MAE=3.429146 RMSE=4.055697
+writer SELECT/EXECUTE only; short training FAILED rows=0; latest successful run=2
+feedback=1 error=54604 FAILED reason=No successful prediction for requested date. unchanged=5 tables open_tx=0
+feedback=2 error=54605 FAILED reason=Incomplete or mixed prediction batch. unchanged=5 tables open_tx=0
+feedback=4 error=54709 FAILED reason=B lab: injected after receipt, before commit unchanged=5 tables open_tx=0
+feedback=5 run=2 ingredient=1 demand=50.000 safety=40.000 available=40.000 suggested=50.000 actual=50.000 stock=40.000->90.000 PO=4 RECEIVED
+feedback=6 run=2 ingredient=2 demand=50.000 safety=40.000 available=398.000 suggested=0.000 actual=0.000 stock=398.000->398.000 PO=None SKIPPED
+feedback=7 run=2 ingredient=3 demand=2220.000 safety=500.000 available=4940.000 suggested=0.000 actual=0.000 stock=4940.000->4940.000 PO=None SKIPPED
+feedback=8 run=2 ingredient=4 demand=1360.000 safety=800.000 available=7960.000 suggested=0.000 actual=0.000 stock=7960.000->7960.000 PO=None SKIPPED
+feedback=9 run=2 ingredient=5 demand=2550.000 safety=1000.000 available=1000.000 suggested=2550.000 actual=2550.000 stock=1000.000->3550.000 PO=5 RECEIVED
+feedback=10 run=2 ingredient=6 demand=8700.000 safety=2000.000 available=20000.000 suggested=0.000 actual=0.000 stock=20000.000->20000.000 PO=None SKIPPED
+feedback=11 error=54608 FAILED reason=Prediction already received. unchanged=5 tables open_tx=0
+v1.3 digest matches after cleanup
+PASS: two sources, two rounds, model, writeback, recipe, failure isolation, receipt and rollback

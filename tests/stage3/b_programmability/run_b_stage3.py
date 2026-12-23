@@ -193,6 +193,23 @@ def check_b(conn, name, server):
     assert rows("""SELECT COUNT(*) FROM dbo.InventoryMovement WHERE reference_type='ORDER'
         AND reference_id=? AND movement_type='CONSUME' AND ingredient_id=?;""", delivery, new_ingredient) == [(0,)]
     passed('actual delivery after BOM edit consumes only reserved ingredients')
+    summary = """SELECT order_id,completed_at,SUM(quantity),SUM(net_amount)
+                 FROM dbo.v_settled_sales_line WHERE order_id IN (?,?)
+                 GROUP BY order_id,completed_at ORDER BY order_id,completed_at"""
+    before = rows(summary, employee, delivery)
+    assert len(before) == 2
+    for order in (employee, delivery):
+        expect_error(conn, "UPDATE dbo.SalesOrder SET completed_at=NULL WHERE order_id=?;",
+                     547, 'CK_SalesOrder_CompletedAt', params=(order,))
+    passed('reject clearing a pickup or delivery timestamp without touching status')
+    expect_error(conn, """UPDATE dbo.SalesOrder SET completed_at =
+                 CASE WHEN order_id=? THEN NULL ELSE DATEADD(day,1,completed_at) END
+                 WHERE order_id IN (?,?);""", 547, 'CK_SalesOrder_CompletedAt',
+                 params=(delivery, employee, delivery))
+    passed('reject a mixed batch containing a NULL completion timestamp')
+    assert rows(summary, employee, delivery) == before
+    assert rows("SELECT @@TRANCOUNT") == [(0,)]
+    passed('both completion dates, settled quantities and net sales survive failed edits')
     expect_error(conn, "UPDATE dbo.SalesOrder SET order_status='PICKED_UP' WHERE order_id=?;", 54210, params=(employee,))
     expect_error(conn, "UPDATE dbo.SalesOrder SET order_status='PICKED_UP',completed_at=SYSDATETIME() WHERE order_id=?;", 54211, params=(int(guest[0]),))
     passed('reject repeated completion and invalid transition')
@@ -226,7 +243,7 @@ def check_b(conn, name, server):
     finally:
         run(conn, 'IF @@TRANCOUNT>0 ROLLBACK TRANSACTION;')
     expect_error(conn, "UPDATE dbo.SalesOrder SET order_status='PICKED_UP',completed_at=NULL WHERE order_id=?;",
-                 54211, params=(first,))
+                 547, 'CK_SalesOrder_CompletedAt', params=(first,))
     passed('terminal transition rejects empty lines or missing completion time')
 
     run(conn, 'BEGIN TRANSACTION;')
@@ -274,8 +291,8 @@ def check_b(conn, name, server):
         assert running == accumulated
     assert sum(row[1] for row in daily) == rows('SELECT SUM(net_amount) FROM dbo.v_settled_sales_line;')[0][0]
     passed('daily cumulative net sales preserve day count and reconcile')
-    assert count == 21, count
-    print(f'RESULT: pass={count} fail=0 total=21')
+    assert count == 24, count
+    print(f'RESULT: pass={count} fail=0 total=24')
 
     query = expand('sql/stage3/24b_recursive_query.sql', name)
 

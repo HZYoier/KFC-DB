@@ -1,0 +1,895 @@
+{
+  "prediction_date": "2026-12-09",
+  "train_start": "2026-09-10",
+  "train_end": "2026-11-20",
+  "test_start": "2026-11-21",
+  "results": [
+    {
+      "product_id": 1,
+      "raw_qty": 17.640549962,
+      "predicted_qty": 17.640549962,
+      "rounded_qty": 18,
+      "model": "LinearRegression",
+      "coefficients": {
+        "intercept": 19.232431692324592,
+        "weekday": 4.996653542570661,
+        "weekend": 4.570634702734994,
+        "holiday": 16.07203537327176,
+        "lag1": -0.07863421458751996,
+        "lag2": 0.08847324111284298,
+        "lag3": -0.06515883595448506,
+        "avg7": -0.19670839044515118
+      },
+      "fallback_mean": null
+    },
+    {
+      "product_id": 2,
+      "raw_qty": 15.914744975,
+      "predicted_qty": 15.914744975,
+      "rounded_qty": 16,
+      "model": "LinearRegression",
+      "coefficients": {
+        "intercept": 17.610006788444803,
+        "weekday": -1.3233127857746596,
+        "weekend": 6.529526578435908,
+        "holiday": 11.1352065785992,
+        "lag1": -0.05182991067265228,
+        "lag2": 0.014162896707910065,
+        "lag3": 0.006710309708073391,
+        "avg7": -0.03831632392925375
+      },
+      "fallback_mean": null
+    },
+    {
+      "product_id": 3,
+      "raw_qty": 16.516226575,
+      "predicted_qty": 16.516226575,
+      "rounded_qty": 17,
+      "model": "LinearRegression",
+      "coefficients": {
+        "intercept": 22.210200159131883,
+        "weekday": -1.0400559007426935,
+        "weekend": 10.249861162121844,
+        "holiday": 12.051032259682668,
+        "lag1": 0.015320893315031503,
+        "lag2": 0.05635701145486552,
+        "lag3": 0.12924104117289084,
+        "avg7": -0.5483644930848522
+      },
+      "fallback_mean": null
+    },
+    {
+      "product_id": 4,
+      "raw_qty": 12.852911621,
+      "predicted_qty": 12.852911621,
+      "rounded_qty": 13,
+      "model": "LinearRegression",
+      "coefficients": {
+        "intercept": 10.531289631297916,
+        "weekday": 1.239473570631847,
+        "weekend": 4.620988193289848,
+        "holiday": 20.031198730802018,
+        "lag1": 0.0275315045356272,
+        "lag2": 0.08450162480127783,
+        "lag3": -0.024227103224705778,
+        "avg7": 0.07566356480526418
+      },
+      "fallback_mean": null
+    },
+    {
+      "product_id": 5,
+      "raw_qty": 7.971048192,
+      "predicted_qty": 7.971048192,
+      "rounded_qty": 8,
+      "model": "LinearRegression",
+      "coefficients": {
+        "intercept": 10.947531630111303,
+        "weekday": -1.2051688807662773,
+        "weekend": -2.284325903781127,
+        "holiday": -8.541220207787353,
+        "lag1": 0.08939257754209738,
+        "lag2": 0.1377650037034202,
+        "lag3": 0.03257461493395803,
+        "avg7": -0.5355023317676779
+      },
+      "fallback_mean": null
+    },
+    {
+      "product_id": 6,
+      "raw_qty": 7.050608658,
+      "predicted_qty": 7.050608658,
+      "rounded_qty": 8,
+      "model": "LinearRegression",
+      "coefficients": {
+        "intercept": 9.272370195741926,
+        "weekday": -0.5380162416599241,
+        "weekend": 1.1655504574543907,
+        "holiday": 0.9226019174553679,
+        "lag1": -0.12866333249144848,
+        "lag2": 0.003990533712496108,
+        "lag3": -0.05290120356407127,
+        "avg7": 0.0033086693195332304
+      },
+      "fallback_mean": null
+    }
+  ],
+  "evaluation": [
+    {
+      "product_id": 1,
+      "model": "LinearRegression",
+      "train_rows": 72,
+      "test_rows": 18,
+      "mae": 5.977525,
+      "rmse": 7.373313,
+      "test_predictions": [
+        {
+          "sale_date": "2026-11-21",
+          "actual_qty": 23,
+          "predicted_raw": 23.981555109,
+          "predicted_qty": 23.981555109
+        },
+        {
+          "sale_date": "2026-11-22",
+          "actual_qty": 16,
+          "predicted_raw": 23.837772837,
+          "predicted_qty": 23.837772837
+        },
+        {
+          "sale_date": "2026-11-23",
+          "actual_qty": 23,
+          "predicted_raw": 15.986668491,
+          "predicted_qty": 15.986668491
+        },
+        {
+          "sale_date": "2026-11-24",
+          "actual_qty": 12,
+          "predicted_raw": 14.688990347,
+          "predicted_qty": 14.688990347
+        },
+        {
+          "sale_date": "2026-11-25",
+          "actual_qty": 27,
+          "predicted_raw": 17.574571632,
+          "predicted_qty": 17.574571632
+        },
+        {
+          "sale_date": "2026-11-26",
+          "actual_qty": 0,
+          "predicted_raw": 15.60180811,
+          "predicted_qty": 15.60180811
+        },
+        {
+          "sale_date": "2026-11-27",
+          "actual_qty": 15,
+          "predicted_raw": 20.966868888,
+          "predicted_qty": 20.966868888
+        },
+        {
+          "sale_date": "2026-11-28",
+          "actual_qty": 19,
+          "predicted_raw": 21.768403516,
+          "predicted_qty": 21.768403516
+        },
+        {
+          "sale_date": "2026-11-29",
+          "actual_qty": 28,
+          "predicted_raw": 25.48543423,
+          "predicted_qty": 25.48543423
+        },
+        {
+          "sale_date": "2026-11-30",
+          "actual_qty": 17,
+          "predicted_raw": 14.249734095,
+          "predicted_qty": 14.249734095
+        },
+        {
+          "sale_date": "2026-12-01",
+          "actual_qty": 19,
+          "predicted_raw": 16.651717064,
+          "predicted_qty": 16.651717064
+        },
+        {
+          "sale_date": "2026-12-02",
+          "actual_qty": 21,
+          "predicted_raw": 15.570880659,
+          "predicted_qty": 15.570880659
+        },
+        {
+          "sale_date": "2026-12-03",
+          "actual_qty": 13,
+          "predicted_raw": 17.30868869,
+          "predicted_qty": 17.30868869
+        },
+        {
+          "sale_date": "2026-12-04",
+          "actual_qty": 20,
+          "predicted_raw": 18.451851225,
+          "predicted_qty": 18.451851225
+        },
+        {
+          "sale_date": "2026-12-05",
+          "actual_qty": 27,
+          "predicted_raw": 22.326212422,
+          "predicted_qty": 22.326212422
+        },
+        {
+          "sale_date": "2026-12-06",
+          "actual_qty": 28,
+          "predicted_raw": 23.524322297,
+          "predicted_qty": 23.524322297
+        },
+        {
+          "sale_date": "2026-12-07",
+          "actual_qty": 27,
+          "predicted_raw": 14.041600673,
+          "predicted_qty": 14.041600673
+        },
+        {
+          "sale_date": "2026-12-08",
+          "actual_qty": 0,
+          "predicted_raw": 14.304359881,
+          "predicted_qty": 14.304359881
+        }
+      ],
+      "coefficients": {
+        "intercept": 19.232431692324592,
+        "weekday": 4.996653542570661,
+        "weekend": 4.570634702734994,
+        "holiday": 16.07203537327176,
+        "lag1": -0.07863421458751996,
+        "lag2": 0.08847324111284298,
+        "lag3": -0.06515883595448506,
+        "avg7": -0.19670839044515118
+      },
+      "fallback_mean": null
+    },
+    {
+      "product_id": 2,
+      "model": "LinearRegression",
+      "train_rows": 72,
+      "test_rows": 18,
+      "mae": 4.495886,
+      "rmse": 5.914123,
+      "test_predictions": [
+        {
+          "sale_date": "2026-11-21",
+          "actual_qty": 28,
+          "predicted_raw": 21.871963957,
+          "predicted_qty": 21.871963957
+        },
+        {
+          "sale_date": "2026-11-22",
+          "actual_qty": 27,
+          "predicted_raw": 20.978148812,
+          "predicted_qty": 20.978148812
+        },
+        {
+          "sale_date": "2026-11-23",
+          "actual_qty": 12,
+          "predicted_raw": 15.957909757,
+          "predicted_qty": 15.957909757
+        },
+        {
+          "sale_date": "2026-11-24",
+          "actual_qty": 16,
+          "predicted_raw": 16.637141261,
+          "predicted_qty": 16.637141261
+        },
+        {
+          "sale_date": "2026-11-25",
+          "actual_qty": 16,
+          "predicted_raw": 15.984641966,
+          "predicted_qty": 15.984641966
+        },
+        {
+          "sale_date": "2026-11-26",
+          "actual_qty": 0,
+          "predicted_raw": 15.692717973,
+          "predicted_qty": 15.692717973
+        },
+        {
+          "sale_date": "2026-11-27",
+          "actual_qty": 18,
+          "predicted_raw": 16.437760863,
+          "predicted_qty": 16.437760863
+        },
+        {
+          "sale_date": "2026-11-28",
+          "actual_qty": 23,
+          "predicted_raw": 21.57076929,
+          "predicted_qty": 21.57076929
+        },
+        {
+          "sale_date": "2026-11-29",
+          "actual_qty": 30,
+          "predicted_raw": 21.266003594,
+          "predicted_qty": 21.266003594
+        },
+        {
+          "sale_date": "2026-11-30",
+          "actual_qty": 18,
+          "predicted_raw": 15.872159203,
+          "predicted_qty": 15.872159203
+        },
+        {
+          "sale_date": "2026-12-01",
+          "actual_qty": 13,
+          "predicted_raw": 16.373415262,
+          "predicted_qty": 16.373415262
+        },
+        {
+          "sale_date": "2026-12-02",
+          "actual_qty": 22,
+          "predicted_raw": 16.305451374,
+          "predicted_qty": 16.305451374
+        },
+        {
+          "sale_date": "2026-12-03",
+          "actual_qty": 16,
+          "predicted_raw": 15.434249283,
+          "predicted_qty": 15.434249283
+        },
+        {
+          "sale_date": "2026-12-04",
+          "actual_qty": 20,
+          "predicted_raw": 15.531010969,
+          "predicted_qty": 15.531010969
+        },
+        {
+          "sale_date": "2026-12-05",
+          "actual_qty": 31,
+          "predicted_raw": 21.59713366,
+          "predicted_qty": 21.59713366
+        },
+        {
+          "sale_date": "2026-12-06",
+          "actual_qty": 27,
+          "predicted_raw": 20.779052156,
+          "predicted_qty": 20.779052156
+        },
+        {
+          "sale_date": "2026-12-07",
+          "actual_qty": 20,
+          "predicted_raw": 15.97921239,
+          "predicted_qty": 15.97921239
+        },
+        {
+          "sale_date": "2026-12-08",
+          "actual_qty": 17,
+          "predicted_raw": 16.127683932,
+          "predicted_qty": 16.127683932
+        }
+      ],
+      "coefficients": {
+        "intercept": 17.610006788444803,
+        "weekday": -1.3233127857746596,
+        "weekend": 6.529526578435908,
+        "holiday": 11.1352065785992,
+        "lag1": -0.05182991067265228,
+        "lag2": 0.014162896707910065,
+        "lag3": 0.006710309708073391,
+        "avg7": -0.03831632392925375
+      },
+      "fallback_mean": null
+    },
+    {
+      "product_id": 3,
+      "model": "LinearRegression",
+      "train_rows": 72,
+      "test_rows": 18,
+      "mae": 4.508007,
+      "rmse": 5.601624,
+      "test_predictions": [
+        {
+          "sale_date": "2026-11-21",
+          "actual_qty": 26,
+          "predicted_raw": 24.751646914,
+          "predicted_qty": 24.751646914
+        },
+        {
+          "sale_date": "2026-11-22",
+          "actual_qty": 24,
+          "predicted_raw": 24.572439393,
+          "predicted_qty": 24.572439393
+        },
+        {
+          "sale_date": "2026-11-23",
+          "actual_qty": 13,
+          "predicted_raw": 16.494995962,
+          "predicted_qty": 16.494995962
+        },
+        {
+          "sale_date": "2026-11-24",
+          "actual_qty": 15,
+          "predicted_raw": 16.764952453,
+          "predicted_qty": 16.764952453
+        },
+        {
+          "sale_date": "2026-11-25",
+          "actual_qty": 19,
+          "predicted_raw": 15.587166812,
+          "predicted_qty": 15.587166812
+        },
+        {
+          "sale_date": "2026-11-26",
+          "actual_qty": 0,
+          "predicted_raw": 14.009494735,
+          "predicted_qty": 14.009494735
+        },
+        {
+          "sale_date": "2026-11-27",
+          "actual_qty": 14,
+          "predicted_raw": 15.282369796,
+          "predicted_qty": 15.282369796
+        },
+        {
+          "sale_date": "2026-11-28",
+          "actual_qty": 23,
+          "predicted_raw": 25.567926255,
+          "predicted_qty": 25.567926255
+        },
+        {
+          "sale_date": "2026-11-29",
+          "actual_qty": 19,
+          "predicted_raw": 24.100903377,
+          "predicted_qty": 24.100903377
+        },
+        {
+          "sale_date": "2026-11-30",
+          "actual_qty": 23,
+          "predicted_raw": 17.538091145,
+          "predicted_qty": 17.538091145
+        },
+        {
+          "sale_date": "2026-12-01",
+          "actual_qty": 12,
+          "predicted_raw": 17.580395546,
+          "predicted_qty": 17.580395546
+        },
+        {
+          "sale_date": "2026-12-02",
+          "actual_qty": 21,
+          "predicted_raw": 17.182000305,
+          "predicted_qty": 17.182000305
+        },
+        {
+          "sale_date": "2026-12-03",
+          "actual_qty": 16,
+          "predicted_raw": 16.886907163,
+          "predicted_qty": 16.886907163
+        },
+        {
+          "sale_date": "2026-12-04",
+          "actual_qty": 11,
+          "predicted_raw": 14.469117141,
+          "predicted_qty": 14.469117141
+        },
+        {
+          "sale_date": "2026-12-05",
+          "actual_qty": 17,
+          "predicted_raw": 25.585428854,
+          "predicted_qty": 25.585428854
+        },
+        {
+          "sale_date": "2026-12-06",
+          "actual_qty": 16,
+          "predicted_raw": 25.046048009,
+          "predicted_qty": 25.046048009
+        },
+        {
+          "sale_date": "2026-12-07",
+          "actual_qty": 20,
+          "predicted_raw": 15.747872072,
+          "predicted_qty": 15.747872072
+        },
+        {
+          "sale_date": "2026-12-08",
+          "actual_qty": 10,
+          "predicted_raw": 16.589915584,
+          "predicted_qty": 16.589915584
+        }
+      ],
+      "coefficients": {
+        "intercept": 22.210200159131883,
+        "weekday": -1.0400559007426935,
+        "weekend": 10.249861162121844,
+        "holiday": 12.051032259682668,
+        "lag1": 0.015320893315031503,
+        "lag2": 0.05635701145486552,
+        "lag3": 0.12924104117289084,
+        "avg7": -0.5483644930848522
+      },
+      "fallback_mean": null
+    },
+    {
+      "product_id": 4,
+      "model": "LinearRegression",
+      "train_rows": 72,
+      "test_rows": 18,
+      "mae": 4.495703,
+      "rmse": 5.37512,
+      "test_predictions": [
+        {
+          "sale_date": "2026-11-21",
+          "actual_qty": 27,
+          "predicted_raw": 18.825744992,
+          "predicted_qty": 18.825744992
+        },
+        {
+          "sale_date": "2026-11-22",
+          "actual_qty": 23,
+          "predicted_raw": 18.851929171,
+          "predicted_qty": 18.851929171
+        },
+        {
+          "sale_date": "2026-11-23",
+          "actual_qty": 12,
+          "predicted_raw": 14.598158482,
+          "predicted_qty": 14.598158482
+        },
+        {
+          "sale_date": "2026-11-24",
+          "actual_qty": 17,
+          "predicted_raw": 13.730405445,
+          "predicted_qty": 13.730405445
+        },
+        {
+          "sale_date": "2026-11-25",
+          "actual_qty": 11,
+          "predicted_raw": 13.15555979,
+          "predicted_qty": 13.15555979
+        },
+        {
+          "sale_date": "2026-11-26",
+          "actual_qty": 0,
+          "predicted_raw": 13.87514687,
+          "predicted_qty": 13.87514687
+        },
+        {
+          "sale_date": "2026-11-27",
+          "actual_qty": 17,
+          "predicted_raw": 12.956170532,
+          "predicted_qty": 12.956170532
+        },
+        {
+          "sale_date": "2026-11-28",
+          "actual_qty": 19,
+          "predicted_raw": 17.543281542,
+          "predicted_qty": 17.543281542
+        },
+        {
+          "sale_date": "2026-11-29",
+          "actual_qty": 24,
+          "predicted_raw": 19.421476591,
+          "predicted_qty": 19.421476591
+        },
+        {
+          "sale_date": "2026-11-30",
+          "actual_qty": 19,
+          "predicted_raw": 13.466623925,
+          "predicted_qty": 13.466623925
+        },
+        {
+          "sale_date": "2026-12-01",
+          "actual_qty": 17,
+          "predicted_raw": 13.985262813,
+          "predicted_qty": 13.985262813
+        },
+        {
+          "sale_date": "2026-12-02",
+          "actual_qty": 20,
+          "predicted_raw": 13.593135093,
+          "predicted_qty": 13.593135093
+        },
+        {
+          "sale_date": "2026-12-03",
+          "actual_qty": 19,
+          "predicted_raw": 13.931722527,
+          "predicted_qty": 13.931722527
+        },
+        {
+          "sale_date": "2026-12-04",
+          "actual_qty": 14,
+          "predicted_raw": 14.618101565,
+          "predicted_qty": 14.618101565
+        },
+        {
+          "sale_date": "2026-12-05",
+          "actual_qty": 14,
+          "predicted_raw": 19.118400988,
+          "predicted_qty": 19.118400988
+        },
+        {
+          "sale_date": "2026-12-06",
+          "actual_qty": 20,
+          "predicted_raw": 18.872653492,
+          "predicted_qty": 18.872653492
+        },
+        {
+          "sale_date": "2026-12-07",
+          "actual_qty": 8,
+          "predicted_raw": 13.255279949,
+          "predicted_qty": 13.255279949
+        },
+        {
+          "sale_date": "2026-12-08",
+          "actual_qty": 18,
+          "predicted_raw": 13.519590684,
+          "predicted_qty": 13.519590684
+        }
+      ],
+      "coefficients": {
+        "intercept": 10.531289631297916,
+        "weekday": 1.239473570631847,
+        "weekend": 4.620988193289848,
+        "holiday": 20.031198730802018,
+        "lag1": 0.0275315045356272,
+        "lag2": 0.08450162480127783,
+        "lag3": -0.024227103224705778,
+        "avg7": 0.07566356480526418
+      },
+      "fallback_mean": null
+    },
+    {
+      "product_id": 5,
+      "model": "LinearRegression",
+      "train_rows": 72,
+      "test_rows": 18,
+      "mae": 2.770343,
+      "rmse": 3.43737,
+      "test_predictions": [
+        {
+          "sale_date": "2026-11-21",
+          "actual_qty": 6,
+          "predicted_raw": 5.698086908,
+          "predicted_qty": 5.698086908
+        },
+        {
+          "sale_date": "2026-11-22",
+          "actual_qty": 5,
+          "predicted_raw": 5.490592197,
+          "predicted_qty": 5.490592197
+        },
+        {
+          "sale_date": "2026-11-23",
+          "actual_qty": 10,
+          "predicted_raw": 7.813682445,
+          "predicted_qty": 7.813682445
+        },
+        {
+          "sale_date": "2026-11-24",
+          "actual_qty": 11,
+          "predicted_raw": 7.781847981,
+          "predicted_qty": 7.781847981
+        },
+        {
+          "sale_date": "2026-11-25",
+          "actual_qty": 6,
+          "predicted_raw": 8.020628149,
+          "predicted_qty": 8.020628149
+        },
+        {
+          "sale_date": "2026-11-26",
+          "actual_qty": 0,
+          "predicted_raw": 7.902942859,
+          "predicted_qty": 7.902942859
+        },
+        {
+          "sale_date": "2026-11-27",
+          "actual_qty": 10,
+          "predicted_raw": 7.274478841,
+          "predicted_qty": 7.274478841
+        },
+        {
+          "sale_date": "2026-11-28",
+          "actual_qty": 3,
+          "predicted_raw": 5.076255801,
+          "predicted_qty": 5.076255801
+        },
+        {
+          "sale_date": "2026-11-29",
+          "actual_qty": 4,
+          "predicted_raw": 5.661349625,
+          "predicted_qty": 5.661349625
+        },
+        {
+          "sale_date": "2026-11-30",
+          "actual_qty": 7,
+          "predicted_raw": 8.678128444,
+          "predicted_qty": 8.678128444
+        },
+        {
+          "sale_date": "2026-12-01",
+          "actual_qty": 7,
+          "predicted_raw": 8.884688395,
+          "predicted_qty": 8.884688395
+        },
+        {
+          "sale_date": "2026-12-02",
+          "actual_qty": 10,
+          "predicted_raw": 9.435697873,
+          "predicted_qty": 9.435697873
+        },
+        {
+          "sale_date": "2026-12-03",
+          "actual_qty": 10,
+          "predicted_raw": 9.294736638,
+          "predicted_qty": 9.294736638
+        },
+        {
+          "sale_date": "2026-12-04",
+          "actual_qty": 6,
+          "predicted_raw": 8.742166838,
+          "predicted_qty": 8.742166838
+        },
+        {
+          "sale_date": "2026-12-05",
+          "actual_qty": 13,
+          "predicted_raw": 6.303134321,
+          "predicted_qty": 6.303134321
+        },
+        {
+          "sale_date": "2026-12-06",
+          "actual_qty": 10,
+          "predicted_raw": 5.411957538,
+          "predicted_qty": 5.411957538
+        },
+        {
+          "sale_date": "2026-12-07",
+          "actual_qty": 13,
+          "predicted_raw": 9.008329157,
+          "predicted_qty": 9.008329157
+        },
+        {
+          "sale_date": "2026-12-08",
+          "actual_qty": 4,
+          "predicted_raw": 8.431370705,
+          "predicted_qty": 8.431370705
+        }
+      ],
+      "coefficients": {
+        "intercept": 10.947531630111303,
+        "weekday": -1.2051688807662773,
+        "weekend": -2.284325903781127,
+        "holiday": -8.541220207787353,
+        "lag1": 0.08939257754209738,
+        "lag2": 0.1377650037034202,
+        "lag3": 0.03257461493395803,
+        "avg7": -0.5355023317676779
+      },
+      "fallback_mean": null
+    },
+    {
+      "product_id": 6,
+      "model": "LinearRegression",
+      "train_rows": 72,
+      "test_rows": 18,
+      "mae": 3.429146,
+      "rmse": 4.055697,
+      "test_predictions": [
+        {
+          "sale_date": "2026-11-21",
+          "actual_qty": 7,
+          "predicted_raw": 8.788024831,
+          "predicted_qty": 8.788024831
+        },
+        {
+          "sale_date": "2026-11-22",
+          "actual_qty": 14,
+          "predicted_raw": 8.723812685,
+          "predicted_qty": 8.723812685
+        },
+        {
+          "sale_date": "2026-11-23",
+          "actual_qty": 8,
+          "predicted_raw": 7.314354484,
+          "predicted_qty": 7.314354484
+        },
+        {
+          "sale_date": "2026-11-24",
+          "actual_qty": 10,
+          "predicted_raw": 7.867313232,
+          "predicted_qty": 7.867313232
+        },
+        {
+          "sale_date": "2026-11-25",
+          "actual_qty": 8,
+          "predicted_raw": 7.127483567,
+          "predicted_qty": 7.127483567
+        },
+        {
+          "sale_date": "2026-11-26",
+          "actual_qty": 0,
+          "predicted_raw": 7.617693145,
+          "predicted_qty": 7.617693145
+        },
+        {
+          "sale_date": "2026-11-27",
+          "actual_qty": 8,
+          "predicted_raw": 8.440710955,
+          "predicted_qty": 8.440710955
+        },
+        {
+          "sale_date": "2026-11-28",
+          "actual_qty": 11,
+          "predicted_raw": 8.563054184,
+          "predicted_qty": 8.563054184
+        },
+        {
+          "sale_date": "2026-11-29",
+          "actual_qty": 11,
+          "predicted_raw": 8.54441938,
+          "predicted_qty": 8.54441938
+        },
+        {
+          "sale_date": "2026-11-30",
+          "actual_qty": 14,
+          "predicted_raw": 7.504229135,
+          "predicted_qty": 7.504229135
+        },
+        {
+          "sale_date": "2026-12-01",
+          "actual_qty": 11,
+          "predicted_raw": 6.872702156,
+          "predicted_qty": 6.872702156
+        },
+        {
+          "sale_date": "2026-12-02",
+          "actual_qty": 3,
+          "predicted_raw": 7.181467048,
+          "predicted_qty": 7.181467048
+        },
+        {
+          "sale_date": "2026-12-03",
+          "actual_qty": 6,
+          "predicted_raw": 7.948065787,
+          "predicted_qty": 7.948065787
+        },
+        {
+          "sale_date": "2026-12-04",
+          "actual_qty": 5,
+          "predicted_raw": 7.602021759,
+          "predicted_qty": 7.602021759
+        },
+        {
+          "sale_date": "2026-12-05",
+          "actual_qty": 7,
+          "predicted_raw": 9.240329404,
+          "predicted_qty": 9.240329404
+        },
+        {
+          "sale_date": "2026-12-06",
+          "actual_qty": 5,
+          "predicted_raw": 8.728748553,
+          "predicted_qty": 8.728748553
+        },
+        {
+          "sale_date": "2026-12-07",
+          "actual_qty": 1,
+          "predicted_raw": 8.416587271,
+          "predicted_qty": 8.416587271
+        },
+        {
+          "sale_date": "2026-12-08",
+          "actual_qty": 14,
+          "predicted_raw": 8.721643081,
+          "predicted_qty": 8.721643081
+        }
+      ],
+      "coefficients": {
+        "intercept": 9.272370195741926,
+        "weekday": -0.5380162416599241,
+        "weekend": 1.1655504574543907,
+        "holiday": 0.9226019174553679,
+        "lag1": -0.12866333249144848,
+        "lag2": 0.003990533712496108,
+        "lag3": -0.05290120356407127,
+        "avg7": 0.0033086693195332304
+      },
+      "fallback_mean": null
+    }
+  ],
+  "dataset_version": "b4-sim15026-20261208-E9605F56612BCFC5DAD50652",
+  "model_name": "LinearRegression",
+  "model_version": "1"
+}

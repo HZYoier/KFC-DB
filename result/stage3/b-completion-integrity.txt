@@ -1,0 +1,10 @@
+PASS 13 reject clearing a pickup or delivery timestamp without touching status
+PASS 14 reject a mixed batch containing a NULL completion timestamp
+PASS 15 both completion dates, settled quantities and net sales survive failed edits
+RESULT: pass=24 fail=0 total=24
+PASS B review of C business deadlock and ordered locks round 1
+PASS B review of C business deadlock and ordered locks round 2
+PASS B review of C business deadlock and ordered locks round 3
+RESULT: stage3-regression suites=10 pass=123 fail=0 (28a 52 + 28b 8 + 28c 63)
+PASS combined A/B/C verification completed with no open transaction
+PASS isolated database removed

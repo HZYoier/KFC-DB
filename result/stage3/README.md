@@ -20,6 +20,8 @@
 
 ## B 正式交接
 
+[完成时间约束复测](b-completion-integrity.txt)摘自 `tests/stage3/b_programmability/run_b_stage3.py`，启用 --verify-all、--concurrency、--concurrency-v2、--review-c。Python 专项从 21 项补至 24 项，联合 SQL 回归仍为 123 项，两组有重叠。
+
 B 的独立演练入口已包含正式 v1.1 迁移。B 个人报告及截图撤回，交付复跑入口、权限及原始输出见[正式收尾与权限回执](b-closeout-2026-11-28.md)。
 
 ## 正式 v1.1 复跑

@@ -6,13 +6,19 @@
 
 覆盖门店从后台准备到补货闭环的完整经营链路，按业务主线分层建设：商品/BOM/促销等主数据、订单与支付、积分两段式、防超卖库存、补货建议与采购入库，以及后续的经营分析视角。**第一阶段关系数据库交付已完成**：可从空库一次部署表、约束、过程、视图、种子和岗位权限，并执行 A/B/C 三域验收。**第二阶段已交付**：ER 模型重建（2.1）的四类交付物已齐——三域子图与合并总图（25 实体 / 35 外键）、三域规范化分析、问题清单、A 的命名与情形验证，「数据库设计」一节五项已补全；迁移（2.2）已在本机真实库上从 v0.1 一次性推进到 v1.0，`run_migration` 在单个外层事务里串 `11a → 11b → 11c → 12`，交付 15 个过程与 58 个权限码（71 条角色授权），提交后 `regression` 38/0，迁移前后的关键查询对照见 [`result/stage2/a-migration-compare/`](result/stage2/a-migration-compare/)；应用开发（2.3）`app/common/` 访问层底座与各域 routes / service / dao 三层落地，主数据九实体维护页（店长视角）、订单岗位工作台、库存与权限页、顾客自助端均可用，七套应用测试 118/0（common 18 + auth 10 + master 36 + orders 20 + inventory 12 + customer 10 + api 12），A 域 12 张运行截图取自 v1.0 真实库。
 
+## 第四阶段交付状态
+
+[两轮自然语言查询复核](docs/stage4/nl2sql-analysis.md)和[订单、预测、补货联调](docs/stage4/b-validation.md)均有实测记录。B 的两套日销量数据各 540 行，训练 72 天、测试 18 天。已有订单用于检验结算口径，模拟数据用于演示补货。组级报告与提交包由 A 汇总。
+
+[复现命令和数据字典](docs/stage4/dataset-notes.md)包含从空库部署和独立输出的用法。手动部署先完成 v1.1，再执行 30b、run_stage4、33 和 feature_dataset。训练时传 `--test-days 18`。完整联调入口 `tools/b_stage4_check.py` 只在新建的实验库执行收货测试。
+
 ## 目录结构
 
 ```text
 KFC-DB/
 ├── README.md                    本文件：项目范围、业务角色、环境、复现步骤
 ├── .gitattributes               固定 result/stage1 与 stage2 下 *.txt 的换行，使登记的 SHA-256 可逐字节核对
-├── sql/                         两阶段脚本，唯一入口 stage1/run_all.sql
+├── sql/                         四阶段脚本，从 stage1/run_all.sql 开始
 │   ├── stage1/                  第一阶段基线（v0.1，20 个脚本）
 │   │   ├── run_all.sql          按固定顺序 :r 串联其余脚本，需从仓库根目录执行
 │   │   ├── 00_create_database.sql   建库；检测到同名库主动报错停止，不覆盖已有数据
@@ -23,12 +29,15 @@ KFC-DB/
 │   │   ├── 09a ~ 09d            三域种子数据
 │   │   ├── 10a / 10b / 10c      三域验收断言
 │   │   └── contract_interface_check.sql   只读跨域接口契约检查（独立执行）
-│   └── stage2/                  第二阶段迁移（v0.1 -> v1.0）
+│   ├── stage2/                  第二阶段迁移（v0.1 -> v1.0）
 │       ├── capture_baseline.sql 采集入口：批次协议、快照列契约与失败标记（C）
 │       ├── baseline_a / b / c.sql   三域快照定义与抽取（各域属主）
 │       ├── 11a / 11b / 11c_*.sql 三域迁移（A / B / C）：主数据 5 过程、订单 8 过程、库存与权限
 │       └── 13a_master_regression.sql  A 域提交后回归（10 条：五条候选码反例 + 冻结事项 A/B/C）
 
+│   ├── stage3/                  v1.1 可编程对象、事务与并发
+│   └── stage4/                  日销量建表、训练数据、预测写回与补货事务
+├── tools/                       自然语言查询、日销量生成、模型训练与联调
 ├── app/                         应用层（2.3）：访问层底座 app/common/ 与各域 routes/service/dao 三层
 │   ├── common/                  底座：db（唯一连接与参数绑定）、tx、errors、log、config、csrf
 │   ├── api/                     A 域 JSON 接口（/api/master 取数 / 提交、/api/csrf、/api/master/meta）
@@ -41,7 +50,7 @@ KFC-DB/
 ├── demo_launcher.py             演示一键启动：检测实例/数据库、缺库建 v1.0、起应用并开浏览器
 ├── start_demo.cmd / start_demo.sh  一键启动包装：调用 demo_launcher.py
 ├── config.example.env           连接配置示例；复制为 .env 后按本机改，.env 不入库
-├── docs/                        设计与验收文档（77 份：顶层 7 + stage1/ 7 + stage2/ 34 + stage3/ 14 + stage4/ 6 + er/ 9）
+├── docs/                        设计与验收文档（81 份：顶层 7 + stage1/ 7 + stage2/ 34 + stage3/ 14 + stage4/ 10 + er/ 9）
 │   ├── 主数据 / 订单履约 / 库存权限数据字典.md      三份字段级数据字典
 │   ├── 业务流程.md               业务主线 8 步（含异常路径）
 │   ├── 数据边界清单.md           进库 / 不进库边界与灰色地带取舍
@@ -81,11 +90,15 @@ KFC-DB/
 │   │   ├── reports/c-stage3-report.md  C 域第三阶段报告
 │   │   ├── reports/阶段报告.md         第三阶段组级阶段报告
 │   │   └── week12-handoff.md    第 12 周讲解核对后的三条结论与 B/C 行动项（A）
-│   ├── stage4/                  第四阶段计划、NL2SQL 与预测接口（6 份）
+│   ├── stage4/                  第四阶段协作与验证（10 份）
 │   │   ├── three-person-implementation-plan.md  自然语言转 SQL、销量数据集、预测与补货闭环分工
 │   │   ├── schema-context.md    实际表/字段/主外键/业务口径
 │   │   ├── questions.md         12—15 个自然语言问题与核对方法
 │   │   ├── prompt-v1.md         初版 NL2SQL 提示模板
+│   │   ├── prompt-v2.md         优化提示模板
+│   │   ├── nl2sql-analysis.md   两轮对照
+│   │   ├── dataset-notes.md     B 的日销量说明与复现步骤
+│   │   ├── b-validation.md      B 的联调记录与课程总结
 │   │   ├── c-nl2sql-inventory-review.md  C 的库存域问题复核（Q11—Q14）
 │   │   └── c-prediction-writeback.md     C 的 v1.2 预测写回接口
 │   └── er/                      ER 图源文件与图例（9 份）
@@ -94,7 +107,7 @@ KFC-DB/
 │       ├── b-order.drawio / .svg    订单与履约域子图（9 实体 10 联系）
 │       ├── c-inventory-security.drawio / .svg   库存权限域子图（12 实体 14 联系）
 │       └── stage2-model.drawio / .svg           合并总图（25 实体 35 联系，C 交付）
-└── result/                      执行证据（229 个文件：stage1/ 31 + stage2/ 101 + stage3/ 91 + stage4/ 5 + 本目录 README）
+└── result/                      执行证据（346 个文件：stage1/ 31 + stage2/ 101 + stage3/ 92 + stage4/ 121 + 本目录 README）
     ├── stage1/                  第一阶段证据：三机整跑、契约检查、对象清点、操作截图
     │   ├── README.md            证据清单：逐文件说明与全部 SHA-256
     │   ├── full-test-*.txt      三台机器各自从空库整跑的完整原始输出
@@ -104,19 +117,21 @@ KFC-DB/
     │   ├── regression-c-2026-10-01.txt       夹具链回归汇总（成员 C）
     │   ├── full-test-summary-2026-10-01.png  结果摘要图
     │   └── a-*.png              19 张操作截图：建库、CRUD、关键查询、越权、非法数据、权限
-    └── stage2/                  第二阶段证据：ER 复核、规范化校验、三机整跑原始输出（91 个）
+    ├── stage2/                  第二阶段证据：ER 复核、规范化校验、三机整跑原始输出
         ├── a-master-ui/              A 主数据页面截图（v1.0 真实库，2026-11-09）
         ├── a-migration-compare/      A 迁移前后关键查询逐行对照：只读脚本 + 原始输出
         ├── a-api/                    A 域 /api/master 实库探针输出：取数、令牌、错误体
         ├── b-orders-ui/              B 订单岗位工作台页面截图
         └── scripts/                  一次性校验脚本（B/C 为主，路径常量待按 OI-20 处理）
+    ├── stage3/                  事务、并发、报表、完成时间约束回归
+    └── stage4/                  两轮 SQL、两套日销量、模型输出、库存与反馈追溯
 ```
 
 ![项目结构图](docs/stage2/project-structure.svg)
 
 上图左半是上面的目录树，右半是运行时分层与调用链；域配色沿用合并 ER 总图（A 蓝 / B 黄 / C 绿）。三个域均已交付，2026-11-09 真实迁移提交 v1.0、`regression` 38/0、七套应用测试 118/0。
 
-部署入口只有 `sql/stage1/run_all.sql` 一个。`docs/` 与 `result/` 不参与部署，分别是设计依据和执行证据。
+第一阶段部署入口为 `sql/stage1/run_all.sql`。第四阶段联调还会读取 `result/stage4/` 中的两轮 SQL 和 C 的数据检查程序。
 
 ## 业务角色
 

@@ -88,3 +88,9 @@ BEGIN
         THROW 54214, 'Order ingredients must have recorded consumption and valid stock.', 1;
 END;
 GO
+
+-- Also covers INSERT and updates that do not mention order_status.
+-- Validate existing rows before accepting the migration, never fabricate dates.
+ALTER TABLE dbo.SalesOrder WITH CHECK ADD CONSTRAINT CK_SalesOrder_CompletedAt
+    CHECK (order_status NOT IN ('PICKED_UP','COMPLETED') OR completed_at IS NOT NULL);
+GO

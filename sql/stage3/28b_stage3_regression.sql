@@ -60,10 +60,11 @@ BEGIN
         VALUES (N'B28-' + @fixture, 10, 'SINGLE', 'INACTIVE');
         SET @product = CONVERT(BIGINT, SCOPE_IDENTITY());
 
-        INSERT dbo.SalesOrder(order_no, customer_id, order_status, fulfillment_method, pickup_code, total_amount)
+        INSERT dbo.SalesOrder(order_no, customer_id, order_status, fulfillment_method, pickup_code, total_amount, completed_at)
         VALUES ('B28-' + @fixture, @customer,
                 CASE @case WHEN 1 THEN 'PICKED_UP' WHEN 2 THEN 'IN_PRODUCTION' ELSE 'READY_FOR_PICKUP' END,
-                'PICKUP', LEFT(@fixture, 18) + '-A', CASE @case WHEN 4 THEN 19.01 ELSE 19.00 END);
+                'PICKUP', LEFT(@fixture, 18) + '-A', CASE @case WHEN 4 THEN 19.01 ELSE 19.00 END,
+                CASE WHEN @case = 1 THEN @finish END);
         SET @order = CONVERT(BIGINT, SCOPE_IDENTITY());
 
         IF @case <> 3

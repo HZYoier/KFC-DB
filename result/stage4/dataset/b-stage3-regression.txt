@@ -1,0 +1,14 @@
+RESULT: a-programmability discount pass=27 fail=0 total=27
+RESULT: a-programmability sales-summary pass=15 fail=0 total=15
+RESULT: a-programmability windows pass=10 fail=0 total=10
+RESULT: stage3-a-regression suites=3 pass=52 fail=0
+RESULT: stage3-b-regression suites=2 pass=8 fail=0
+RESULT: c-programmability schema pass=14 fail=0 total=14
+RESULT: c-programmability replenishment pass=10 fail=0 total=10
+RESULT: c-programmability adjust_inventory pass=15 fail=0 total=15
+RESULT: c-programmability files=3 failed=0
+RESULT: c-triggers inventory_audit pass=10 fail=0 total=10
+RESULT: c-triggers files=1 failed=0
+RESULT: c-transaction replenishment mode=rollback pass=14 fail=0 total=14
+RESULT: stage3-c-regression suites=5 pass=63 fail=0
+RESULT: stage3-regression suites=10 pass=123 fail=0 (28a 52 + 28b 8 + 28c 63)

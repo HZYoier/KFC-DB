@@ -1,0 +1,7 @@
+source=KFC_DEMO_V11 target=KFC_B4_HANDOFF version=b4-settled-20261208-1BC804B3072D1A978F6526DD
+train=2026-09-10..2026-11-20 test=2026-11-21..2026-12-08
+products=6 rows=540 train=432 test=108 sold=24 zero_rows=530
+weekday: days=63 mean_units=0.381
+weekend: days=26 mean_units=0.000
+holiday: days=1 mean_units=0.000
+RESULT: pass=3 fail=0
