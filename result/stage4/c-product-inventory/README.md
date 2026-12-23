@@ -1,6 +1,6 @@
 # 第 15 周商品与库存字段交接
 
-成员 C，2026-12-14。基于 `423e463` 的正式 v1.1 库和原始种子，供 B 提取日销量、A 对接预测输出时核对。B 的提取脚本和 CSV 尚待交付，本轮覆盖源字段和用料换算。
+成员 C，2026-12-14。基于 `423e463` 的正式 v1.1 库和原始种子，供 B 提取日销量、A 对接预测输出时核对。本节保留早期字段核对。2026-12-23 已完成 B 的模拟历史对账，见[联调验收](../c-receipt/live-replay.md)。
 
 ## 首轮差异与归因
 
@@ -44,7 +44,7 @@ RESULT: pass=3 fail=0
 
 本周要求近 90 天的合成订单、明细、商品和库存数据体现工作日、周末、节假日的销量差异，建议将合成历史保存在数据库。请在数据说明中列出起止日期、节假日安排、商品范围、订单筛选、销量单位、字段含义和训练测试边界，方便复核。原始种子只有一天产生成交，无法展示三类日期的销量差异。
 
-用 [check_dataset.py](check_dataset.py) 在本机 `.\SQLEXPRESS` 的 `KFC_DB` 上只读对账。数据库应与导出时一致，使用 Windows 认证和 pyodbc。下例路径、首日和节假日仅用于说明参数，换成实际值，每个节假日分别传一次 `--holiday`。
+用 [check_dataset.py](check_dataset.py) 在本机 `.\SQLEXPRESS` 的 `KFC_DB` 上只读对账。可用 `--database` 指定实际存放结算视图的历史库。数据库应与导出时一致，使用 Windows 认证和 pyodbc。下例路径、首日和节假日仅用于说明参数，换成实际值，每个节假日分别传一次 `--holiday`。
 
 ```powershell
 python result/stage4/c-product-inventory/check_dataset.py full.csv train.csv test.csv --start 2026-09-01 --holiday 2026-10-01 --holiday 2026-10-02
@@ -58,7 +58,7 @@ python result/stage4/c-product-inventory/check_dataset.py full.csv train.csv tes
 
 另列三类日期的天数和日均总销量。指定节假日优先，剩余周六日计周末，其余计工作日。按合成规则人工复核差异，调休安排需与 B 的日历另行比对。通过计数仅覆盖上述三项，其他特征列和三类日期的分布仍需单独核对。
 
-**工具自测**（2026-12-14）。用正式 v1.1 种子从订单头和明细独立统计，以最后成交日为末日，在仓库外补齐 90 天，前 70 天训练，后 20 天测试。第 8 天仅作为节假日参数测试。重复行、缺日、拆分跨期、子集销量不一致、与库中销量不符、多出商品六种错误均被识别。B 的正式数据待交付。
+**工具自测**（2026-12-14）。用正式 v1.1 种子从订单头和明细独立统计，以最后成交日为末日，在仓库外补齐 90 天，前 70 天训练，后 20 天测试。第 8 天仅作为节假日参数测试。重复行、缺日、拆分跨期、子集销量不一致、与库中销量不符、多出商品六种错误均被识别。本次自测早于 B 的交付。
 
 ```text
 products=1 rows=90 train=70 test=20 sold=2 zero_rows=89
@@ -66,4 +66,4 @@ RESULT: pass=3 fail=0
 Negative cases: 6/6
 ```
 
-`check_dataset.py` 的 SHA-256（UTF-8、CRLF）为 `c412d185ebc0298654cc699ba88b9006d4be98aae25ed7431d0e42207ae92022`。
+`check_dataset.py` 的 SHA-256（UTF-8、CRLF）为 `c14d3f903f7db19da628c6e1e6575a73447f11e5042a845e3484814af34f5c4b`。

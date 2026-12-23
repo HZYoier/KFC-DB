@@ -1,10 +1,10 @@
 # 第 16 周预测写回接口（成员 C）
 
-2026-12-16，供 A 接入、B 复核。教学版本 v3.0，数据库增量 v1.2。当前用种子库和人工给定的模型输出验证，12 月 18 日已另用 A 脚本和固定 CSV 完成回放，待 B 日销量落库。复跑见[验证记录](../../result/stage4/c-prediction/README.md)。
+2026-12-16，供 A 接入、B 复核。教学版本 v3.0，数据库增量 v1.2。2026-12-23 已按 B 的模拟历史从数据库训练至收货，见[联调验收](../../result/stage4/c-receipt/live-replay.md)。复跑见[验证记录](../../result/stage4/c-prediction/README.md)。
 
 ## 部署与调用
 
-停写后从仓库根目录在已提交 v1.1 的库上执行一次 `sql/stage4/run_stage4.sql`。31 建表，32 建视图、过程和独立数据库角色 `prediction_writer`，同一事务写版本。该角色可执行写回和读取预测数据，无基表写授权。部署不创建登录、不绑定账号、不修改员工角色。训练数据读取权限待 B 的对象确定后另核。
+停写后从仓库根目录在已提交 v1.1 的库上先执行 B 的 `sql/stage4/30b_daily_sales.sql`，再执行一次 `sql/stage4/run_stage4.sql`。31 建表，32 建视图、过程和独立数据库角色 `prediction_writer`，同一事务写版本。该角色可执行写回和读取预测数据，无基表写授权。部署不创建登录、不绑定账号、不修改员工角色。v1.2 后执行 33 升至 v1.3。B 的 feature_dataset.sql 发布数据时授予该角色 Stage4DailySales 的 SELECT，模型账号不能直接回放采购。
 
 A 使用专用连接，pyodbc 设 `autocommit=True`，按下列顺序绑定参数，读取返回的 run_id、status、failure_reason。
 

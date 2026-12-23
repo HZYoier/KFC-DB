@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import re
 from collections import defaultdict
 from contextlib import closing
 from datetime import date, timedelta
@@ -33,10 +34,12 @@ def read_export(path, columns):
     return rows
 
 
-def settled_sales(start, end):
+def settled_sales(start, end, *, database="KFC_DB"):
+    if not re.fullmatch(r"KFC_[A-Za-z0-9_]{1,100}", database):
+        raise ValueError("expected a local KFC_* database name")
     connection = (
         r"DRIVER={ODBC Driver 18 for SQL Server};SERVER=.\SQLEXPRESS;"
-        "DATABASE=KFC_DB;Trusted_Connection=Yes;TrustServerCertificate=Yes;"
+        f"DATABASE={database};Trusted_Connection=Yes;TrustServerCertificate=Yes;"
     )
     with closing(pyodbc.connect(connection, timeout=5, autocommit=True)) as db:
         rows = db.execute("""
@@ -93,13 +96,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("full", "train", "test"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--database", default="KFC_DB", help="source with settled sales, not the forecast snapshot")
     parser.add_argument("--start", type=date.fromisoformat, required=True)
     parser.add_argument("--holiday", action="append", type=date.fromisoformat, required=True)
     parser.add_argument("--columns", nargs=3, default=["product_id", "sale_date", "sold_qty"])
     args = parser.parse_args()
     try:
         exports = [read_export(path, args.columns) for path in (args.full, args.train, args.test)]
-        sales, eligible = settled_sales(args.start, args.start + timedelta(days=90))
+        sales, eligible = settled_sales(args.start, args.start + timedelta(days=90), database=args.database)
         check_exports(*exports, args.start, set(args.holiday), sales, eligible)
     except (OSError, csv.Error, ValueError, pyodbc.Error) as error:
         parser.exit(1, f"FAIL: {error}\n")
