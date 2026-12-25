@@ -1,0 +1,42 @@
+===== sim =====
+dataset_version archive=b4-sim15026-20261208-E9605F56612BCFC5DAD50652 csv_unique={'b4-sim15026-20261208-E9605F56612BCFC5DAD50652'}
+full products=6 dates=90 rows=540 range=2026-09-10..2026-12-08 contiguous=True
+test products=6 dates=18 rows=108 range=2026-11-21..2026-12-08
+each product one row per day=True; test values equal full subset=True
+archive train_start=2026-09-10 train_end=2026-11-20 test_start=2026-11-21 prediction_date=2026-12-09
+product 1: rows=90 train_rows=72 test_rows=18 actual_test_sum=335 raw_next=17.640549962 rounded=18 mae=5.977525 rmse=7.373313 max|manual_raw-test_json|=1.50e-10
+product 2: rows=90 train_rows=72 test_rows=18 actual_test_sum=354 raw_next=15.914744975 rounded=16 mae=4.495886 rmse=5.914123 max|manual_raw-test_json|=4.56e-10
+product 3: rows=90 train_rows=72 test_rows=18 actual_test_sum=299 raw_next=16.516226575 rounded=17 mae=4.508007 rmse=5.601624 max|manual_raw-test_json|=4.42e-10
+product 4: rows=90 train_rows=72 test_rows=18 actual_test_sum=299 raw_next=12.852911621 rounded=13 mae=4.495703 rmse=5.375120 max|manual_raw-test_json|=2.15e-10
+product 5: rows=90 train_rows=72 test_rows=18 actual_test_sum=135 raw_next=7.971048192 rounded=8 mae=2.770343 rmse=3.437370 max|manual_raw-test_json|=3.61e-10
+product 6: rows=90 train_rows=72 test_rows=18 actual_test_sum=143 raw_next=7.050608658 rounded=8 mae=3.429146 rmse=4.055697 max|manual_raw-test_json|=1.09e-11
+max abs recompute difference over test rows=4.999e-10; max MAE diff=4.989e-07; max RMSE diff=4.896e-07
+===== settled =====
+dataset_version archive=b4-settled-20261208-1BC804B3072D1A978F6526DD csv_unique={'b4-settled-20261208-1BC804B3072D1A978F6526DD'}
+full products=6 dates=90 rows=540 range=2026-09-10..2026-12-08 contiguous=True
+test products=6 dates=18 rows=108 range=2026-11-21..2026-12-08
+each product one row per day=True; test values equal full subset=True
+archive train_start=2026-09-10 train_end=2026-11-20 test_start=2026-11-21 prediction_date=2026-12-09
+product 1: rows=90 train_rows=72 test_rows=18 actual_test_sum=7 raw_next=0.000000000 rounded=0 mae=0.388889 rmse=1.080123 max|manual_raw-test_json|=0.00e+00
+product 2: rows=90 train_rows=72 test_rows=18 actual_test_sum=3 raw_next=0.000000000 rounded=0 mae=0.166667 rmse=0.707107 max|manual_raw-test_json|=0.00e+00
+product 3: rows=90 train_rows=72 test_rows=18 actual_test_sum=3 raw_next=0.000000000 rounded=0 mae=0.166667 rmse=0.707107 max|manual_raw-test_json|=0.00e+00
+product 4: rows=90 train_rows=72 test_rows=18 actual_test_sum=1 raw_next=0.000000000 rounded=0 mae=0.055556 rmse=0.235702 max|manual_raw-test_json|=0.00e+00
+product 5: rows=90 train_rows=72 test_rows=18 actual_test_sum=8 raw_next=0.000000000 rounded=0 mae=0.444444 rmse=1.105542 max|manual_raw-test_json|=0.00e+00
+product 6: rows=90 train_rows=72 test_rows=18 actual_test_sum=2 raw_next=0.000000000 rounded=0 mae=0.111111 rmse=0.471405 max|manual_raw-test_json|=0.00e+00
+max abs recompute difference over test rows=0.000e+00; max MAE diff=4.444e-07; max RMSE diff=4.792e-07
+
+===== B trace reconciliation (simulated model) =====
+trace rows=17 categories(ingredient,status)=[('1', 'RECEIVED'), ('2', 'SKIPPED'), ('3', 'SKIPPED'), ('4', 'SKIPPED'), ('5', 'RECEIVED'), ('6', 'SKIPPED')]
+ingredient 1: product_rows=3 sum(contribution)=50.000 demand=50.000 safety=40 available=40 suggested=50.000 checked_suggested=50.000 status=RECEIVED actual=50.000 before=40.000 after=90.000 order=4 movement=93 delta=50.000 -> OK
+ingredient 2: product_rows=3 sum(contribution)=50.000 demand=50.000 safety=40 available=398 suggested=0.000 checked_suggested=0 status=SKIPPED actual=0.000 before=398.000 after=398.000 order= movement= delta= -> OK
+ingredient 3: product_rows=4 sum(contribution)=2220.000 demand=2220.000 safety=500 available=4940 suggested=0.000 checked_suggested=0 status=SKIPPED actual=0.000 before=4940.000 after=4940.000 order= movement= delta= -> OK
+ingredient 4: product_rows=4 sum(contribution)=1360.000 demand=1360.000 safety=800 available=7960 suggested=0.000 checked_suggested=0 status=SKIPPED actual=0.000 before=7960.000 after=7960.000 order= movement= delta= -> OK
+ingredient 5: product_rows=1 sum(contribution)=2550.000 demand=2550.000 safety=1000 available=1000 suggested=2550.000 checked_suggested=2550.000 status=RECEIVED actual=2550.000 before=1000.000 after=3550.000 order=5 movement=94 delta=2550.000 -> OK
+ingredient 6: product_rows=2 sum(contribution)=8700.000 demand=8700.000 safety=2000 available=20000 suggested=0.000 checked_suggested=0 status=SKIPPED actual=0.000 before=20000.000 after=20000.000 order= movement= delta= -> OK
+PASS: every contribution, ingredient demand, suggestion, receipt delta and stock balance reconciles; received demands not double-counted across product rows.
+
+===== Independent CLI reproduction from archived CSVs =====
+command prefix: tools/train_predict.py --csv <full.csv> --test-days 18 --dataset-version <archive version> --model-name LinearRegression --model-version 1 --out <temp outside repo>
+simulated dataset: exit=0; archived/rerun SHA-256 both 7c90961825b5140a9b3a184c555848a098b9a06c29adf15013f0b467287ed391; byte_identical=True
+settled demo export: exit=0; archived/rerun SHA-256 both 04619843b743a22d74b8043fe6749aa50bf4a097d3869a4736ce481af9f081ca; byte_identical=True
+Note: both CSVs contain 90 days x 6 products; only prior-day lags are features. Test rows are evaluated with actuals as they become known one day at a time, not as a single 18-day-ahead forecast. Simulated data are synthetic course data, not real restaurant sales.

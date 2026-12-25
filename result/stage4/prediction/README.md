@@ -1,6 +1,8 @@
 # 第 16 周 A 侧训练脚本检查与接口实测
 
-2026-12-20。对象：[`tools/train_predict.py`](../../../tools/train_predict.py) 与纯标准库测试 [`tests/stage4/test_train_predict.py`](../../../tests/stage4/test_train_predict.py)。本目录当前只有脚本/接口证据，**没有 B 的 `dbo.Stage4DailySales` 真实训练产物**：B 的日销量表与 CSV 尚未交付，不能把下方固定样例当作预测效果或最终结果。C 的 v1.3 已交付；本机主库 `KFC_DB` 保持 v1.1 未升级，复验只在一次性副本进行。
+2026-12-20 初检；2026-12-25 更新。对象：[`tools/train_predict.py`](../../../tools/train_predict.py) 与纯标准库测试 [`tests/stage4/test_train_predict.py`](../../../tests/stage4/test_train_predict.py)。本目录保存 **A 侧脚本自检与复核证据**；初检时 B 的日销量数据尚未到货，下方合成样例只验证脚本/取整/失败登记，不是预测成绩。
+
+2026-12-23 B 交付 `dbo.Stage4DailySales`、两套 90 天 CSV、模型输出与联调记录，C 随即用真实六款商品数据完成训练→写回→并发收货→反馈追溯（[C 联调验收](../c-receipt/live-replay.md)）。**正式模型输出与追溯结果归 B/C 的证据目录**：[模拟数据模型 `dataset/b-model.json`](../dataset/b-model.json)、[已有订单模型 `b-settled/b-model.json`](../b-settled/b-model.json)、[回补追溯 `dataset/b-trace.csv`](../dataset/b-trace.csv) 与 `dataset/b-integration.txt`。A 2026-12-25 已独立从归档 CSV 重算，两套 JSON 均逐字节复现，详见下方“真实数据到货后的独立复核”。
 
 ## 交接背景与修正
 
@@ -53,6 +55,16 @@ C 在 `result/stage4/c-receipt/README.md` 用固定 CSV 验证了写回/回补�
 ./.venv/Scripts/python.exe tools/train_predict.py --server localhost --database <一次性库> --csv <固定样例.csv> --dataset-version <版本> --out <仓库外.json> --write
 ```
 
-仍未完成的真实链路：等待 B 交付 `sql/stage4/feature_dataset.sql`、90 天落库表与 `docs/stage4/dataset-notes.md`；之后用真实版本训练/评估，生成正式预测 JSON 与运行记录，再让 C 的 v1.3 按真实 `run_id` 回放并做 B 的数据范围对账。不能把本次合成样例或 C 的 `c17-smoke` 记作真实预测成绩。
+## 真实数据到货后的独立复核（2026-12-25）
+
+对象为 B 提交的不可变 CSV/JSON 与 C 的联调记录；A 没有修改 B/C 的任何源文件或产物。完整数值输出见 [`a-real-data-review.txt`](a-real-data-review.txt)。
+
+1. **逐字节复现**：用 `tools/train_predict.py --csv <归档 full.csv> --test-days 18 --dataset-version <归档版本> --out <仓库外临时文件>` 分别重跑两套数据，退出均为 0。模拟数据归档与重跑 SHA-256 同为 `7c90961825b5140a9b3a184c555848a098b9a06c29adf15013f0b467287ed391`；已有订单导出同为 `04619843b743a22d74b8043fe6749aa50bf4a097d3869a4736ce481af9f081ca`，均 `byte_identical=True`。固定样例只是契约验证；这两套 540 行归档才是交付的模型结果。
+2. **数据边界**：两套各自 6 个商品×连续 90 天=540 行，`full.csv` 是 `test.csv` 的母集，`test.csv` 108 行日期均为 2026-11-21～12-08。归档 `train_start=2026-09-10`、`train_end=2026-11-20`、`test_start=2026-11-21`、`prediction_date=2026-12-09`；每商品训练 72 行、测试 18 行，测试期不进入系数拟合。
+3. **从系数独立重算**：只读归档 CSV 的日期、销量和节假日标记及 JSON 的 8 个系数，按星期、周末、3 个滞后和前 7 日均值逐日重算。两套共 216 条测试记录与 12 个次日值均与归档吻合，测试原值最大绝对差 `5.0e-10`（9 位小数量化范围）；MAE/RMSE 用逐日实际与非负预测重算，与归档保留 6 位小数的差异均小于 `5.0e-7`。次日 `raw_qty/predicted_qty/rounded_qty` 六款分别为 18/16/17/13/8/8；特征只使用目标日之前已知销量，多步测试是逐日 known-actual 评估，不是一次性盲测未来 18 天。
+4. **两类数据如实区分**：已有订单导出在训练窗内无成交，六款次日原值均为 0、测试实际合计仅 24 件，所以只用于验证结算口径与零销量补行，模型是一个诚实的零基线，不能宣称预测效果好；模拟数据测试实际合计 1565 件，六款次日预测 17.640549962、15.914744975、16.516226575、12.852911621、7.971048192、7.050608658，测试 MAE 5.977525、4.495886、4.508007、4.495703、2.770343、3.429146。模拟订单是固定种子合成历史，不代表真实门店经营效果，且仅作教学决策演示。
+5. **补货口径复核**：`b-trace.csv` 17 行是“商品×原料贡献”，不是 17 次入库。按原料汇总 `contribution=rounded_qty×qty_per_sale`：原料 1/2/3/4/5/6 需求为 50/50/2220/1360/2550/8700；建议 `max(0,需求+安全线−可售)` 得 50/0/0/0/2550/0。鸡腿肉 18+16+8×2=50、薯条 17×150=2550；只有原料 1、5 `RECEIVED`，现有量 40→90、1000→3550，流水 `+50/+2550`，其余 `SKIPPED`。同一原料的 demand/actual 在多商品行使重复出现，不可按明细行累加；C 的最终成功批 run_id=1，B 的独立实验库追溯为 run_id=2，按数据版本和业务键对应，不跨库硬拼 run_id。
+
+至此训练数据、模型归档、写回、原料建议、补货回执与失败回滚均有三人独立证据；本机主库 `KFC_DB` 仍是 v1.1 展示库，不把实验库的合成采购写进主库。组级报告与最终提交包由 A 统一汇总。
 
 工作区字节 SHA-256（2026-12-20）：`tools/train_predict.py` = `483ba26c16b6b68c3d9d88f794eebf6088c50f82ac0fb4a73d6d03b9755dffed`；`tests/stage4/test_train_predict.py` = `420b90761d3103f234172feeb9248966958b0c83a58d8e1af7201f893e7a38d7`。

@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="850" viewBox="0 0 1500 850" role="img" aria-labelledby="title desc">
+  <title id="title">KFC-DB 第四阶段：数据集、线性回归、写回与预测驱动补货代码结构图</title>
+  <desc id="desc">从业务结算数据到日销量数据集，经 A 的 train_predict.py 训练预测，由 C 的 sp_write_prediction 写回四张预测表，再由 v1.3 sp_replay_prediction_receipt 校验并驱动收货库存与独立反馈。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#475569"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <style>
+      .zh { font-family: 'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif; }
+      .title { font-size: 30px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 16px; fill: #475569; }
+      .legend { font-size: 15px; fill: #334155; }
+      .h1 { font-size: 19px; font-weight: 700; }
+      .h2 { font-size: 17px; font-weight: 700; fill: #0f172a; }
+      .body { font-size: 14px; fill: #1e293b; }
+      .small { font-size: 13px; fill: #475569; }
+      .mono { font-family: Consolas,'Cascadia Mono','Microsoft YaHei',monospace; }
+      .a { fill: #2563eb; } .b { fill: #b45309; } .c { fill: #047857; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1500" height="850" fill="#ffffff"/>
+  <text x="30" y="43" class="zh title">KFC-DB 第四阶段 · 训练预测与补货代码结构图</text>
+  <text x="30" y="70" class="zh sub">教学 v3.0 ｜ 数据库增量 v1.2 预测写回、v1.3 补货回放 ｜ 正常训练读数据库；CSV 仅用于离线复现；所有收货测试只对独立实验库</text>
+
+  <rect x="905" y="88" width="26" height="18" rx="4" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="940" y="103" class="zh legend">A：NL2SQL / 特征、模型与预测输出</text>
+  <rect x="1220" y="88" width="26" height="18" rx="4" fill="#fffbeb" stroke="#b45309"/>
+  <text x="1255" y="103" class="zh legend">B：销量数据构建与核对</text>
+  <rect x="905" y="112" width="26" height="18" rx="4" fill="#ecfdf5" stroke="#047857"/>
+  <text x="940" y="127" class="zh legend">C：预测写回、校验、补货事务与反馈</text>
+  <text x="1220" y="127" class="zh legend" fill="#475569">箭头 = 数据/契约流转，不是同进程调用</text>
+
+  <!-- Stage 1 -->
+  <g filter="url(#shadow)">
+    <rect x="30" y="148" width="264" height="232" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  </g>
+  <text x="50" y="183" class="zh h1 b">① 业务数据与历史</text>
+  <text x="50" y="208" class="zh small">B 数据源 · 口径来自 A/C</text>
+  <text x="50" y="242" class="zh body mono">SalesOrder / SalesOrderItem</text>
+  <text x="50" y="268" class="zh body mono">Product / ProductBom</text>
+  <text x="50" y="294" class="zh body mono">v_settled_sales_line</text>
+  <text x="50" y="322" class="zh body">已结算 + SELLABLE + 完成日</text>
+  <text x="50" y="350" class="zh body">演示库导出 · 固定种子模拟</text>
+
+  <!-- arrow 1 -->
+  <line x1="294" y1="262" x2="318" y2="262" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Stage 2 -->
+  <g filter="url(#shadow)">
+    <rect x="324" y="148" width="264" height="232" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  </g>
+  <text x="344" y="183" class="zh h1 b">② 日销量数据集（B）</text>
+  <text x="344" y="208" class="zh small">SQL 建表/生成 + Python 生成/导出</text>
+  <text x="344" y="240" class="zh body mono">30b_daily_sales.sql</text>
+  <text x="344" y="264" class="zh body mono">feature_dataset.sql</text>
+  <text x="344" y="288" class="zh body mono">build_week15_dataset.py</text>
+  <text x="344" y="314" class="zh body">Stage4DailySales + 三份 CSV</text>
+  <text x="344" y="340" class="zh body">90 天×6 商品=540 行；零补齐</text>
+  <text x="344" y="364" class="zh small">按自然日切 72 天训练 / 18 天测试</text>
+
+  <line x1="588" y1="262" x2="612" y2="262" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Stage 3 -->
+  <g filter="url(#shadow)">
+    <rect x="618" y="148" width="264" height="232" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  </g>
+  <text x="638" y="183" class="zh h1 a">③ 训练与次日预测（A）</text>
+  <text x="638" y="208" class="zh small">纯标准库；逐商品 LinearRegression</text>
+  <text x="638" y="240" class="zh body mono">tools/train_predict.py</text>
+  <text x="638" y="264" class="zh body">正常读 DB；CSV 仅复现</text>
+  <text x="638" y="290" class="zh body">星期 / 周末 / 节假日</text>
+  <text x="638" y="314" class="zh body">lag1–3 / avg7 / 截距</text>
+  <text x="638" y="340" class="zh body">只用 train_end 及以前拟合</text>
+  <text x="638" y="364" class="zh body">raw → predicted → rounded</text>
+
+  <line x1="882" y1="262" x2="906" y2="262" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Stage 4 -->
+  <g filter="url(#shadow)">
+    <rect x="912" y="148" width="264" height="232" rx="14" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+  </g>
+  <text x="932" y="183" class="zh h1 c">④ 版本写回（C · v1.2）</text>
+  <text x="932" y="208" class="zh small">A 只传 product_id 与 raw_qty</text>
+  <text x="932" y="240" class="zh body mono">sp_write_prediction</text>
+  <text x="932" y="266" class="zh body mono">prediction_run / _result</text>
+  <text x="932" y="292" class="zh body mono">prediction_usage / _suggestion</text>
+  <text x="932" y="320" class="zh body">需求按原料汇总；快照配方库存</text>
+  <text x="932" y="344" class="zh body">建议=max(0,需求+安全线−可售)</text>
+  <text x="932" y="366" class="zh small">SUCCESS / FAILED 均保留运行记录</text>
+
+  <line x1="1176" y1="262" x2="1200" y2="262" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Stage 5 -->
+  <g filter="url(#shadow)">
+    <rect x="1206" y="148" width="264" height="232" rx="14" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+  </g>
+  <text x="1226" y="183" class="zh h1 c">⑤ 补货回放（C · v1.3）</text>
+  <text x="1226" y="208" class="zh small">仅管理员 · 教学回放入口</text>
+  <text x="1226" y="236" class="zh body mono">sp_replay_prediction_receipt</text>
+  <text x="1226" y="264" class="zh body">目标日同批同 run 完整成功</text>
+  <text x="1226" y="290" class="zh body">核对当批配方与库存快照</text>
+  <text x="1226" y="316" class="zh body">建议→采购→收货：单事务</text>
+  <text x="1226" y="342" class="zh body">Inventory / 流水 / 审计</text>
+  <text x="1226" y="366" class="zh body">独立 ReplenishmentFeedback</text>
+
+  <!-- Lower contract panel -->
+  <rect x="30" y="416" width="1440" height="382" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="55" y="457" class="zh h1" fill="#0f172a">数据契约：每一层的输入、输出与失败都可以追溯</text>
+  <text x="55" y="482" class="zh small">上层给下层的不是“一个预测数字”，而是带版本、状态、粒度与快照的可核对记录。</text>
+
+  <!-- Card A outputs -->
+  <rect x="55" y="506" width="320" height="214" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="75" y="541" class="zh h2 a">A · 预测结果与诊断 JSON</text>
+  <text x="75" y="572" class="zh body">raw_qty：原值，可小数/负数</text>
+  <text x="75" y="598" class="zh body">predicted_qty = max(raw, 0)</text>
+  <text x="75" y="624" class="zh body">rounded_qty = CEILING(predicted_qty)</text>
+  <text x="75" y="650" class="zh body">系数 / MAE / RMSE / 逐日测试实际与预测</text>
+  <text x="75" y="676" class="zh small">result/stage4/dataset/b-model.json</text>
+  <text x="75" y="699" class="zh small">训练历史不足等失败也登记 FAILED</text>
+
+  <!-- Card tables -->
+  <rect x="405" y="506" width="320" height="214" rx="12" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="425" y="541" class="zh h2 c">C · prediction_* 四张表</text>
+  <text x="425" y="572" class="zh body mono">run：日期 / 版本 / 训练边界 / 状态</text>
+  <text x="425" y="598" class="zh body mono">result：raw + 两个计算列</text>
+  <text x="425" y="624" class="zh body mono">usage：当批商品→原料用量快照</text>
+  <text x="425" y="650" class="zh body mono">suggestion：原料需求、安全线、可售、建议</text>
+  <text x="425" y="676" class="zh body">按原料存建议，不按商品重复累计</text>
+  <text x="425" y="699" class="zh small">异常回滚明细；失败原因不回滚丢失</text>
+
+  <!-- Feedback -->
+  <rect x="755" y="506" width="320" height="214" rx="12" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="775" y="541" class="zh h2 c">C · 独立补货反馈</text>
+  <text x="775" y="572" class="zh body">RECEIVED：实收建议量，采购单 CLOSED</text>
+  <text x="775" y="598" class="zh body">SKIPPED：建议 0，只记录不改库存</text>
+  <text x="775" y="624" class="zh body">FAILED：回滚后另写原因、实际量 0</text>
+  <text x="775" y="650" class="zh body">关联 run / 原料 / 采购单 / 库存前后</text>
+  <text x="775" y="676" class="zh small">唯一过滤索引：同一批同一原料只能成功收货一次</text>
+  <text x="775" y="699" class="zh small">并发第二请求独立留失败反馈</text>
+
+  <!-- Verification -->
+  <rect x="1105" y="506" width="340" height="214" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="1125" y="541" class="zh h2">验证入口与证据边界</text>
+  <text x="1125" y="572" class="zh body mono">tests/stage4/test_train_predict.py</text>
+  <text x="1125" y="596" class="zh small">12 项离线单测：原值、取整、系数、失败登记</text>
+  <text x="1125" y="622" class="zh body mono">tools/b_stage4_check.py</text>
+  <text x="1125" y="646" class="zh small">独立实验库：训练、写回、故障注入、并发收货</text>
+  <text x="1125" y="672" class="zh body mono">result/stage4/c-receipt/trace.sql</text>
+  <text x="1125" y="696" class="zh small">只读串联预测→原料贡献→每次反馈</text>
+
+  <!-- Failure path strip -->
+  <rect x="55" y="740" width="1390" height="40" rx="9" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="75" y="767" class="zh body" fill="#9a3412">失败路径：业务事务先 ROLLBACK → 恢复 EXECUTE AS 身份 → 在事务外独立写入 FAILED 反馈 → THROW 原错误；演示主库不参与实验收货。</text>
+  <text x="1430" y="767" class="zh small" text-anchor="end" fill="#9a3412">A/B/C · v3.0</text>
+</svg>
