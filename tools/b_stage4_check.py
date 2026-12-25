@@ -346,6 +346,7 @@ def main():
     parser.add_argument("--end-date", type=date.fromisoformat, default=date(2026, 12, 8))
     parser.add_argument("--history-db", help="Simulation database (default: <database>_HISTORY)")
     parser.add_argument("--output", type=Path, default=OUT, help="Root for b-settled/ and dataset/")
+    parser.add_argument("--dashboard", action="store_true", help="Include manager dashboard in the new lab")
     args = parser.parse_args()
     output = args.output.resolve()
     try:
@@ -355,7 +356,7 @@ def main():
     log = []
     with closing(connect(args.server, args.catalog_db)) as source:
         orders(source, args.end_date, log)
-    deploy(args.server, args.database)
+    deploy(args.server, args.database, dashboard=args.dashboard)
     with closing(connect(args.server, args.database, autocommit=True)) as db:
         db.execute(
             "CREATE USER b_lab_writer WITHOUT LOGIN; ALTER ROLE prediction_writer ADD MEMBER b_lab_writer;"

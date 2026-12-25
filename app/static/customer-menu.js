@@ -21,7 +21,13 @@ menu.addEventListener('click', (event) => {
     input.value = Math.max(0, Math.min(Number(input.max), (input.valueAsNumber || 0) + Number(button.dataset.change)));
     updateCart();
 });
-menu.addEventListener('submit', () => {
+menu.addEventListener('submit', event => {
+    if (!navigator.onLine) {
+        event.preventDefault();
+        summary.setAttribute('role','alert');
+        summary.textContent = '网络已断开，请恢复连接后提交。已保留所选商品。';
+        return;
+    }
     submit.disabled = true;
 });
 window.addEventListener('pageshow', () => {

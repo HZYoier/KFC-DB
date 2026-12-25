@@ -23,10 +23,13 @@
     </div>
   </form>
 </section>
+<div id="live-orders" data-live>
 {% if orders is defined %}
+  {% if orders %}<span data-sync="5" data-owner="customer">每 5 秒更新状态</span>{% endif %}
   {% if history and orders %}<h2 class="lookup-heading">最近订单（{{ orders|length }} 笔）</h2>{% endif %}
   {% for order in orders %}
-  <article class="panel result" aria-label="订单详情">
+  <article class="panel result" aria-label="订单详情" {% if order.order_status not in ('CANCELLED','PICKED_UP','COMPLETED') %}data-open{% endif %}>
+    {% if order.order_id %}<strong class="callno">{{ '取餐号' if order.pickup_code else '外送号' }} A{{ '%03d'|format(order.order_id) }}</strong>{% endif %}
     <h2>当前状态 <span class="order-status">{{ states.get(order.order_status, order.order_status) }}</span></h2>
     <dl><div><dt>订单号</dt><dd>{{ order.order_no }}</dd></div>
         <div><dt>商品</dt><dd>{{ order.items_text or "—" }}</dd></div>
@@ -55,4 +58,5 @@
     <p class="notice">{% if history %}这个手机号在本浏览器暂无订单。可以用取餐码或外送订单号找回单笔订单。{% else %}没有匹配的订单，请核对手机号和取餐码或外送订单号。{% endif %}</p>
   {% endfor %}
 {% endif %}
+</div>
 {% endblock %}

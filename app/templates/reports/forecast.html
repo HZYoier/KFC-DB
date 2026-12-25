@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>销量预测与补货 · 店长</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='operations.css') }}">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f2;font-size:15px;font-variant-numeric:tabular-nums}main,header nav{width:min(1240px,94%);margin:auto}
+header{background:white;border-bottom:1px solid #e3dfd9}nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:18px 0}nav strong{color:#ae2026;font-size:19px;margin-right:auto}a{color:#8e2026;text-underline-offset:4px}
+h1{font-size:30px;margin:0}h2{font-size:19px;margin:0 0 14px}small,p,th,label{color:#656763}small{font-size:13px}
+.hero{padding:30px 0 18px}section,.card{background:white;padding:20px;border:1px solid #e4e1db;border-radius:15px;min-width:0;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1.75fr 1fr;gap:16px}.stats{grid-template-columns:repeat(3,1fr)}
+.card b{display:block;font-size:31px;margin-top:5px}.card:first-child{background:#262f30;color:white}.card:first-child small{color:#e3eded}
+select,button{border:1px solid #ddd6cb;border-radius:8px;padding:9px;background:white;font-size:15px}
+button{background:#af1f2b;color:white;cursor:pointer}.bar{display:grid;grid-template-columns:7em 1fr 2em;gap:10px;align-items:center;margin:16px 0}
+.bar i{background:#c92d36;border-radius:4px;height:11px}.bar b{text-align:right}.tag{background:#e7f4ec;color:#176146;padding:5px 9px;border-radius:7px;white-space:nowrap}
+.warn{background:#fff1dd;color:#874612}table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:left}th,td{padding:13px 11px;border-bottom:1px solid #eee}th{font-size:13px;background:#f8f7f5}summary{cursor:pointer;color:#873337}
+svg{width:100%;margin-top:10px}circle:hover{r:6;fill:#c62832}details p{font-size:14px}main{padding-bottom:40px}
+@media(max-width:880px){.grid{grid-template-columns:1fr;gap:0}.stats{grid-template-columns:1fr 1fr;gap:8px}.card{margin:0 0 8px;padding:14px}.card:last-child{grid-column:1/-1}.card b{font-size:24px}}
+</style></head>
+<body><header><nav><strong>KFC-DB　门店经营</strong><a href="/">我的首页</a><a href="/reports/sales">销售报表</a><a href="/inventory/">库存与补货</a></nav></header>
+<main>
+{% macro num(n) %}{{ '%g'|format(n|float) if n is not none and n is defined and n != '' else '—' }}{% endmacro %}
+{% set labels={'RECEIVED':'已入库','SKIPPED':'库存充足','FAILED':'失败','SUCCESS':'成功'} %}
+<div class="hero flex"><div><h1>销量预测与补货</h1><p>{{ source }} · 只读展示</p></div><a href="{{ request.full_path }}">刷新数据</a></div>
+{% if invalid_product %}<p role="alert">未找到该预测商品，已显示全部商品。</p>{% endif %}
+{% if batch %}
+<div class="flex"><p>批次 #{{ batch.run_id }}　预测日 {{ batch.prediction_date }}　{% if 'sim' in batch.dataset_version %}<span class="tag warn">模拟销量 · 教学实验</span>{% endif %}</p>
+<form><label>趋势范围 <select name="product"><option value="">全部商品</option>{% for id,name in names.items() %}<option value="{{ id }}" {% if id==selected %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label> <button>查看</button></form></div>
+<div class="grid stats"><div class="card"><small>{{ names.get(selected,'全部商品') }} · 历史销量</small><b>{{ total if points else '—' }} 件</b></div><div class="card"><small>次日备餐 · 按商品向上取整</small><b>{{ forecast }} 件</b></div><div class="card"><small>全店建议补货</small><b>{{ count }} 种原料</b></div></div>
+<div class="grid"><section><h2>每日销量 · {{ names.get(selected,'全部商品') }}</h2>
+{% if points %}<small>{{ points|length }} 天　单日峰值 {{ peak }} 件　悬停查看单日销量</small>
+<svg viewBox="-6 0 912 188" role="img" aria-label="每日销量折线图">
+<defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#238375" stop-opacity=".28"/><stop offset="1" stop-color="#238375" stop-opacity=".03"/></linearGradient></defs>
+{% for y in [18,58,98,138,178] %}<path d="M0 {{ y }}H900" stroke="#e7e8e5"/>{% endfor %}
+{% set line %}{% for p in points %}{{ p.x }},{{ p.y }} {% endfor %}{% endset %}
+<polygon points="0,178 {{ line }} 900,178" fill="url(#wash)"/><polyline points="{{ line }}" fill="none" stroke="#166c62" stroke-width="3" stroke-linejoin="round"/>
+{% for p in points %}<circle cx="{{ p.x }}" cy="{{ p.y }}" r="3.5" fill="#166c62"><title>{{ p.day }} · {{ p.qty }} 件</title></circle>{% endfor %}</svg>
+<div class="flex"><small>{{ points[0].day }}</small><small>{{ points[-1].day }}</small></div>
+<details><summary>逐日数据与训练区间</summary><p>训练期 {{ batch.train_start }} 至 {{ batch.train_end }}</p><div style="max-height:210px;overflow:auto"><table>{% for p in points %}<tr><td>{{ p.day }}</td><td>{{ p.qty }} 件</td></tr>{% endfor %}</table></div></details>
+{% else %}当前销量快照与批次不匹配，未展示历史趋势。{% endif %}</section>
+<section><h2>全店次日备餐量</h2>{% for p in products|sort(attribute='rounded_qty',reverse=true) %}<div class="bar" title="模型原值 {{ p.raw_qty }}"><span>{{ p.product_name }}</span><i style="width:{{ 100*p.rounded_qty/maximum }}%"></i><b>{{ p.rounded_qty }}</b></div>{% endfor %}<small>单位为件或份，套餐按一份计。</small></section></div>
+<section><h2>补货建议与实际收货</h2><p>按预测时的库存计算。建议量为需求加安全库存减去可售量，最低为零。展开原料查看商品贡献。</p><div class="tablewrap"><table>
+<tr><th>原料</th><th>需求</th><th>安全线</th><th>可售</th><th>建议补货</th><th>实收</th><th>现有量变化</th><th>采购单</th><th>结果</th></tr>
+{% for s in stock %}<tr><td><details><summary>{{ s.ingredient_name }} {{ s.unit_name }}</summary>{% for name,n in s.parts %}<p>{{ name }} × {{ num(n) }}</p>{% endfor %}</details></td><td>{{ num(s.demand_qty) }}</td><td>{{ num(s.safety_stock_qty) }}</td><td>{{ num(s.available_qty) }}</td><td><b>{{ num(s.suggested_qty) }}</b></td><td>{{ num(s.actual_qty) }}</td><td>{{ num(s.before_qty) }} → {{ num(s.after_qty) }}</td><td>{{ s.purchase_order_id or '—' }}</td><td><span class="tag">{{ labels.get(s.status,'待处理') }}</span></td></tr>{% endfor %}
+</table></div></section>
+{% else %}<p>暂无成功预测，请先执行训练并写回。</p>{% endif %}
+<section><h2>预测批次</h2><div class="tablewrap"><table><tr><th>批次</th><th>预测日</th><th>数据版本</th><th>结果</th></tr>{% for r in runs %}<tr><td>#{{ r.run_id }}</td><td>{{ r.prediction_date }}</td><td>{{ r.dataset_version }}</td><td>{{ labels.get(r.status,r.status) }}</td></tr>{% endfor %}</table></div></section>
+{% if events %}<section><h2>最近补货记录 · 含异常回滚</h2><div class="tablewrap"><table><tr><th>时间</th><th>批次</th><th>原料 ID</th><th>结果</th><th>实收</th><th>说明</th></tr>{% for e in events %}<tr><td>{{ e.executed_at }}</td><td>{{ e.run_id or '—' }}</td><td>{{ e.ingredient_id }}</td><td><span class="tag {{ 'warn' if e.status=='FAILED' }}">{{ labels.get(e.status,e.status) }}</span></td><td>{{ num(e.actual_qty) }}</td><td>{{ e.reason }}</td></tr>{% endfor %}</table></div></section>{% endif %}
+</main></body></html>

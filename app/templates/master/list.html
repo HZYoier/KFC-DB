@@ -2,7 +2,7 @@
 {% block title %}{{ meta.title }}{% endblock %}
 {% block content %}
 {% if notice %}<div class="notice">{{ notice[1] }}</div>{% endif %}
-{% if error %}<div class="error">{{ error }}</div>{% endif %}
+{% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
 
 <h2>{{ meta.title }}<span class="hint"> · {{ meta.code }}</span></h2>
 {% if entity == 'product' %}
@@ -58,9 +58,13 @@
   function banner(cls, text) {
     var box = document.createElement("div");
     box.className = cls;
+    box.setAttribute("role", cls === "error" ? "alert" : "status");
+    main.querySelectorAll("[data-result]").forEach(function (item) { item.remove(); });
+    box.dataset.result = cls;
     box.textContent = text;
     main.insertBefore(box, main.firstChild);
-    setTimeout(function () { box.remove(); }, 8000);
+    box.scrollIntoView({block:"nearest"});
+    if (cls !== "error") setTimeout(function () { box.remove(); }, 8000);
   }
 
   function render(rows) {
@@ -90,6 +94,8 @@
         render(body.rows);
         if (count) { count.textContent = "共 " + body.count + " 行。"; }
       });
+    }).catch(function () {
+      banner("error", "商品列表刷新失败，请检查连接和登录状态后刷新。");
     });
   }
 
@@ -98,7 +104,10 @@
       event.preventDefault();
       var data = {};
       new FormData(form).forEach(function (value, key) { data[key] = value; });
-      fetch(form.action, {
+      var submit = form.querySelector("button[type=submit]");
+      if (submit.disabled) return;
+      submit.disabled = true;
+      fetch("/api/master/product/" + new URL(form.action).pathname.split("/").pop(), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -113,10 +122,19 @@
             form.reset();
             load();
           } else {
-            banner("error", body.message + "（" + body.code + "）");
+            var hints = {
+              E_INPUT: "请检查商品名称、分类 ID 和标准价，金额须大于零且最多两位小数。",
+              E_NOTFOUND: "未找到商品或分类，请核对 ID。",
+              E_CONFLICT: "商品与现有记录冲突，请核对名称和分类。",
+              E_RULE: "当前商品或分类状态不允许此操作，请刷新核对。",
+              E_AUTH: "登录已失效，请重新登录。"
+            };
+            banner("error", hints[body.code] || body.message);
           }
         });
-      });
+      }).catch(function () {
+        banner("error", "无法确认修改结果，请先刷新核对商品信息，避免重复提交。");
+      }).finally(function () { submit.disabled = false; });
     });
   });
 

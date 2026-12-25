@@ -7,6 +7,7 @@ from flask import Blueprint, redirect, render_template, request, url_for
 from app.auth import current_employee_session, current_identity, login_required
 from app.auth import service as auth_service
 from app.common.errors import AppError
+from app.common.page_messages import page_message
 from app.inventory import service
 
 bp = Blueprint("inventory", __name__, url_prefix="/inventory")
@@ -26,7 +27,9 @@ def _render(identity, session, *, error=None, notice=None, ingredient_id=None, s
         if auth_service.clear_if_stale(err):
             return redirect(url_for("auth.login", next=request.path))
         inventory, movements, suggestions = [], [], []
-        load_error = err.user_message
+        if request.headers.get("X-Queue-Refresh") == "1":
+            raise
+        load_error = page_message(err)
 
     return render_template(
         "inventory/index.html",
@@ -48,7 +51,7 @@ def _after_action(identity, session, action, *, ingredient_id=None):
     except AppError as err:
         if auth_service.clear_if_stale(err):
             return redirect(url_for("auth.login", next=request.path))
-        return _render(identity, session, error=err.user_message, ingredient_id=ingredient_id), err.http_status
+        return _render(identity, session, error=page_message(err, request.endpoint.split(".")[-1]), ingredient_id=ingredient_id), err.http_status
     return redirect(url_for("inventory.index", ok=1))
 
 

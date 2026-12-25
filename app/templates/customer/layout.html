@@ -6,18 +6,20 @@
   <title>{% block title %}顾客自助{% endblock %} · KFC-DB</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='customer.css') }}">
   {% block scripts %}{% endblock %}
+<link rel="stylesheet" href="{{ url_for('static', filename='operations.css') }}">
+<script defer src="{{ url_for('static', filename='live.js') }}"></script>
 </head>
-<body>
+<body class="customer-ui">
   <header class="site-bar">
     <div class="bar-content">
       <a class="brand" href="{{ url_for('auth.customer_home') }}">KFC-DB <span>顾客自助</span></a>
-      <nav aria-label="顾客导航">
+      <nav aria-label="顾客导航"><a href="/login">员工入口</a>
         {% if mobile %}<a href="{{ url_for('auth.customer_menu') }}">点餐菜单</a>{% endif %}
         <a href="{{ url_for('auth.customer_list_orders') }}">查我的订单</a>
       </nav>
     </div>
   </header>
-  <main class="shell">
+  <main class="shell">{% if config.DEMO_LABEL %}<small class="environment">{{ config.DEMO_LABEL }}</small>{% endif %}
     {% if error %}<p class="notice error" role="alert">{{ error }}{% if hint %}。{{ hint }}{% endif %}</p>{% endif %}
     {% block content %}{% endblock %}
   </main>

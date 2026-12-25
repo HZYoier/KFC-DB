@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from b_sales_export import ROOT, connect
 
 
-def deploy(server, name):
+def deploy(server, name, *, dashboard=False):
     if not re.fullmatch(r"KFC_B4_[A-Za-z0-9_]{1,32}", name):
         raise ValueError("Use an unused KFC_B4_* lab name")
     with closing(connect(server, "master")) as db:
@@ -30,6 +30,12 @@ def deploy(server, name):
             dest = Path(tmp) / path.relative_to(ROOT)
             dest.parent.mkdir(parents=True, exist_ok=True)
             source = path.read_text(encoding="utf-8-sig")
+            if dashboard and path.name == "33_restock_transaction.sql":
+                # Include optional read-only view procedure in the v1.3 lab digest.
+                anchor = "INSERT dbo.SchemaVersion("
+                if source.count(anchor) != 1:
+                    raise ValueError("Check v1.3 migration before installing the dashboard")
+                source = source.replace(anchor, ":r sql/stage4/34_manager_dashboard.sql\n" + anchor)
             dest.write_text(re.sub(r"\bKFC_DB\b", name, source, flags=re.IGNORECASE), encoding="utf-8")
         for entry in entries:
             cmd = [

@@ -345,6 +345,72 @@ def check_b(conn, name, server):
         for row in result:
             print('25b', *row, sep=' | ')
     assert [tuple(row) for row in tx_results[-1]] == [('25b PASS', 7, 0)]
+    check_order_rollbacks(conn, make_order, prepare)
+
+
+def check_order_rollbacks(conn, make_order, prepare):
+    """Compare full business rows, excluding nontransactional identity counters."""
+    from collections import Counter
+
+    def snapshot():
+        tables = ('SalesOrder', 'SalesOrderItem', 'Payment', 'Delivery', 'Customer',
+                  'PointLedger', 'Inventory', 'InventoryMovement', 'InventoryAudit',
+                  'ReplenishmentSuggestion', 'AuditLog')
+        return {t: Counter(map(tuple, run(conn, f'SELECT * FROM dbo.[{t}]')[0]))
+                for t in tables}
+
+    manager = run(conn, "SELECT employee_id FROM dbo.EmployeeAccount WHERE database_user_name='test_store_manager'")[0][0][0]
+    for case in ('CREATE', 'OVERPAY', 'PAY', 'CANCEL', 'REFUND', 'PICKUP', 'DELIVERY'):
+        initial = snapshot()
+        run(conn, 'BEGIN TRANSACTION')
+        try:
+            method = 'DELIVERY' if case == 'DELIVERY' else 'PICKUP'
+            order, amount = make_order(method)
+            before = initial if case == 'CREATE' else snapshot()
+            expected = {'SalesOrder', 'SalesOrderItem', 'Inventory', 'InventoryMovement'}
+            if case == 'OVERPAY':
+                with as_user(conn, 'test_cashier'):
+                    expect_error(conn, "EXEC dbo.sp_pay_order ?, 'CASH', ?, NULL", 52202,
+                                 params=(order, amount + Decimal('0.01')))
+                # XACT_ABORT can invalidate the outer transaction. Reads are still allowed.
+                if run(conn, 'SELECT @@TRANCOUNT')[0][0][0]:
+                    assert snapshot() == before
+            elif case in ('PICKUP', 'DELIVERY'):
+                prepare(order, amount, method)
+                before = snapshot()
+                if case == 'PICKUP':
+                    with as_user(conn, 'test_waiter'):
+                        run(conn, 'EXEC dbo.sp_pick_up_order ?', (order,))
+                else:
+                    with as_user(conn, 'test_rider'):
+                        run(conn, 'EXEC dbo.sp_confirm_delivery ?', (order,))
+                expected = {'SalesOrder', 'PointLedger', 'Customer'}
+                if case == 'DELIVERY':
+                    expected.add('Delivery')
+            elif case != 'CREATE':
+                if case in ('PAY', 'REFUND'):
+                    with as_user(conn, 'test_cashier'):
+                        run(conn, "EXEC dbo.sp_pay_order ?, 'CASH', ?, NULL", (order, amount))
+                    expected = {'SalesOrder', 'Payment', 'PointLedger'}
+                if case in ('CANCEL', 'REFUND'):
+                    before = snapshot()
+                    with as_user(conn, 'test_store_manager'):
+                        run(conn, 'EXEC dbo.sp_cancel_or_refund_order ?, ?, ?', (order, case, manager))
+                    expected = {'SalesOrder', 'Inventory', 'InventoryMovement'}
+                    if case == 'REFUND':
+                        expected.update(('Payment', 'PointLedger'))
+            if case != 'OVERPAY':
+                after = snapshot()
+                changed = {t for t in before if before[t] != after[t]}
+                assert expected <= changed, (case, expected - changed)
+                expect_error(conn, "THROW 54971, 'Injected after business writes', 1;", 54971)
+        finally:
+            run(conn, 'IF XACT_STATE() <> 0 ROLLBACK TRANSACTION')
+        assert tuple(run(conn, 'SELECT @@TRANCOUNT, XACT_STATE()')[0][0]) == (0, 0)
+        restored = snapshot()
+        assert restored == initial, (case, [t for t in initial if initial[t] != restored[t]])
+        print('PASS rollback', case, 'error', 52202 if case == 'OVERPAY' else 54971,
+              'restored', len(initial), 'tables; open_tx=0')
 
 
 def check_concurrency(conn, connection_string, name):

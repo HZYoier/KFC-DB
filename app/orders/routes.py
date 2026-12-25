@@ -13,6 +13,7 @@ from app.auth.dao import fetch_employee_context
 from app.auth.service import clear_if_stale
 from app.common import log
 from app.common.errors import AppError
+from app.common.page_messages import page_message
 from app.master import service as master
 from app.orders import dao, service
 
@@ -81,7 +82,9 @@ def index(employee, credentials):
     job = employee['job_code']
     data = {}
     try:
-        if job == 'CASHIER':
+        if job == 'CASHIER' and request.headers.get('X-Queue-Refresh') == '1':
+            data['orders'] = service.list_orders_for_payment(credentials)
+        elif job == 'CASHIER':
             draft_number = 'B-' + uuid4().hex.upper()
             data['attempt'] = _attempts().dumps([employee['employee_id'], draft_number])
             data['draft_number'] = draft_number
@@ -109,7 +112,7 @@ def index(employee, credentials):
             return redirect(url_for('auth.login', next=request.path))
         raise
     csrf = session.setdefault('orders_csrf', token_hex(32))
-    return render_template('orders/index.html', job=job, csrf=csrf, **data)
+    return render_template('orders/index.html', job=job, owner=employee["employee_id"], csrf=csrf, **data)
 
 
 @bp.post('/actions/<action>')
@@ -152,7 +155,10 @@ def action(employee, credentials, action):
         else:
             order_id = _number(form.get('order_id'))
             if action == 'pay':
-                amount = Decimal(form.get('amount', ''))
+                try:
+                    amount = Decimal(form.get('amount', ''))
+                except InvalidOperation as exc:
+                    raise AppError('E_INPUT') from exc
                 confirmed = _pay(credentials, order_id, form.get('method'), amount, form.get('reference') or None)
                 if confirmed:
                     return redirect(url_for('orders.index', reconciled=1, lookup=confirmed), code=303)
@@ -175,5 +181,5 @@ def action(employee, credentials, action):
             return redirect(url_for('auth.login', next=url_for('orders.index', **lookup)))
         log.event('orders.' + action, code=exc.code, result='error', level=logging.WARNING,
                   detail={'sql_number': exc.sql_number, 'raw': exc.raw_message})
-        return render_template('orders/error.html', message=exc.user_message, lookup=lookup), exc.http_status
+        return render_template('orders/error.html', message=page_message(exc, action), lookup=lookup), exc.http_status
     return redirect(url_for('orders.index', ok=1, **lookup), code=303)

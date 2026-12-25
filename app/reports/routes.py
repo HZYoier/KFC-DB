@@ -8,6 +8,7 @@ from flask import Blueprint, render_template, request
 
 from app.auth import current_employee_session, login_required
 from app.common.errors import AppError
+from app.common.page_messages import page_message
 from app.reports import service
 
 bp = Blueprint("reports", __name__, url_prefix="/reports")
@@ -28,7 +29,7 @@ def sales():
             summary, items = data["summary"], data["items"]
         except AppError as err:
             # 页面只显示归类后的提示；原始 SQL 消息留在日志
-            error = err.user_message
+            error = page_message(err, "sales")
 
     return render_template(
         "reports/sales.html",
@@ -38,3 +39,21 @@ def sales():
         items=items,
         error=error,
     )
+
+@bp.get("/forecast")
+@login_required
+def forecast():
+    from app.auth.dao import fetch_employee_context
+    from app.reports.forecast import dashboard
+
+    credentials = current_employee_session()
+    employees, roles, permissions = fetch_employee_context(credentials)
+    if (not employees or employees[0]["job_code"] != "STORE_MANAGER"
+            or not any(r["role_code"] == "store_manager" for r in roles)
+            or not any(p["permission_code"] == "sp_sales_report" for p in permissions)):
+        raise AppError("E_FORBIDDEN")
+    try:
+        data = dashboard(credentials, request.args.get("product", ""))
+    except (OSError, ValueError, KeyError, IndexError):
+        raise AppError("E_INTERNAL") from None
+    return render_template("reports/forecast.html", **data), 200, {"Cache-Control": "no-store"}

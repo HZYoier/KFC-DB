@@ -230,6 +230,7 @@ def do_action(entity: str, action: str):
                 entity=entity,
                 meta=meta,
                 rows=rows,
+                column_keys=[key for key, _ in meta["columns"]],
                 status=None,
                 error=err.user_message,
                 notice=None,

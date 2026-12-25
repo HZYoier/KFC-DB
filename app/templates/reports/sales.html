@@ -30,6 +30,8 @@
     .empty { padding: 16px; color: #777; background: #fff; border: 1px solid #e6e0d5; border-radius: 10px; }
     .hint { color: #777; font-size: 12px; margin-top: 10px; }
   </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='operations.css') }}">
+<script defer src="{{ url_for('static', filename='live.js') }}"></script>
 </head>
 <body>
   <main>
@@ -38,7 +40,7 @@
         <h1>销售报表</h1>
         <div class="muted">已结算口径：<code>PICKED_UP</code> + <code>COMPLETED</code>，金额为折后净额；日期含起止当天。</div>
       </div>
-      <div class="links"><a href="{{ url_for('auth.index') }}">我的首页</a></div>
+      <div class="links"><a href="{{ url_for('auth.index') }}">我的首页</a> <a href="{{ url_for('reports.forecast') }}">销量预测与补货</a></div>
     </div>
 
     <form class="form" method="get">
@@ -47,7 +49,7 @@
       <button type="submit">查询</button>
     </form>
 
-    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
 
     {% if summary %}
     <div class="cards">

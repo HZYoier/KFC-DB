@@ -10,7 +10,8 @@ import re
 from typing import Any
 
 import pyodbc
-from flask import jsonify, request
+from flask import jsonify, render_template, request
+from app.common.page_messages import page_message
 from werkzeug.exceptions import HTTPException
 
 from app.common import log
@@ -54,6 +55,11 @@ _SQL_NUMBER = {
     53000: "E_INPUT",
     53001: "E_NOTFOUND",
     53002: "E_RULE",
+    54210: "E_RULE",
+    54211: "E_RULE",
+    54212: "E_RULE",
+    54213: "E_RULE",
+    54214: "E_RULE",
     54301: "E_INPUT",
     54302: "E_INPUT",
     54303: "E_INPUT",
@@ -70,6 +76,7 @@ _SQL_NUMBER = {
     2601: "E_CONFLICT",
     547: "E_CONFLICT",
     1205: "E_TX",
+    1222: "E_TX",
     3930: "E_TX",
     3960: "E_TX",
     4060: "E_DB",
@@ -159,6 +166,10 @@ def register_error_handlers(app) -> None:
             level=logging.WARNING,
             detail={"sql_number": err.sql_number, "raw": err.raw_message},
         )
+        if (not request.path.startswith("/api/") and
+                request.accept_mimetypes["text/html"] > request.accept_mimetypes["application/json"]):
+            return render_template("problem.html", message=page_message(err),
+                                   reference=log.current_request_id()), err.http_status
         return jsonify(body(err, log.current_request_id())), err.http_status
 
     @app.errorhandler(AppError)

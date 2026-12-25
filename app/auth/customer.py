@@ -9,6 +9,7 @@ from app.auth import customer_service
 from app.auth.routes import bp
 from app.common.csrf import token
 from app.common.errors import AppError
+from app.common.page_messages import page_message
 
 _RECENT_ORDER_LIMIT = 8
 
@@ -57,10 +58,11 @@ def _lookup_history(mobile):
 
 def _menu(mobile, *, error=None, quantities=None):
     status = error.http_status if error else 200
-    message = error.user_message if error else None
-    hint = "这个手机号还没有顾客档案，请先返回入口注册。" if error and error.sql_number == 53001 else None
-    if error and error.sql_number == 50000 and "sp_lock_order_inventory：可用库存不足" in (error.raw_message or ""):
-        message = "门店可售库存不足，请减少商品份数或换选其他商品后再提交。"
+    message = page_message(error, "menu") if error else None
+    if error and error.sql_number == 53001:
+        message = "这个手机号还没有顾客档案，请先返回入口注册。"
+    if error and error.sql_number == 53002:
+        message = "该顾客档案已停用，请联系门店。"
     try:
         products = customer_service.list_products()
     except AppError as err:
@@ -69,7 +71,7 @@ def _menu(mobile, *, error=None, quantities=None):
             status = err.http_status
             message = err.user_message
     return _customer_page(
-        "menu", mobile=mobile, products=products, error=message, hint=hint,
+        "menu", mobile=mobile, products=products, error=message,
         fulfillment=session.get("customer_fulfillment", "PICKUP"),
         address=session.get("customer_delivery_address", ""),
         quantities=quantities or {}, recent=session.get("customer_last_order") if not error else None,
@@ -104,7 +106,7 @@ def _enter(*, register):
         if register and not customer_service.register(mobile):
             raise AppError("E_INTERNAL")
     except AppError as err:
-        hint = "外送订单请填写有效的配送地址，最多 200 字。" if method == "DELIVERY" else None
+        hint = "外送订单请填写有效的配送地址，最多 200 字。" if method == "DELIVERY" and err.code == "E_INPUT" else None
         return _customer_page("index", mobile=mobile, fulfillment=method, address=address,
                               error=err.user_message, hint=hint), err.http_status
     _select_mobile(mobile)
@@ -155,6 +157,7 @@ def customer_order():
         return _menu(mobile, error=AppError("E_INTERNAL"), quantities=quantities)
     order = rows[0]
     session["customer_last_order"] = {
+        "order_id": order.get("order_id"),
         "order_no": str(order["order_no"]),
         "pickup_code": order["pickup_code"],
         "total_amount": str(order["total_amount"]),
@@ -182,8 +185,9 @@ def customer_list_orders():
         if not pickup.strip():
             return _order_result(mobile, "", _lookup_history(mobile), history=True)
         rows = customer_service.list_orders(mobile, pickup)
-        for order in rows:
-            _remember_order(mobile.strip(), order["pickup_code"] or order["order_no"])
+        if request.headers.get("X-Queue-Refresh") != "1":
+            for order in rows:
+                _remember_order(mobile.strip(), order["pickup_code"] or order["order_no"])
     except AppError as err:
         return _customer_page("orders", mobile=mobile, pickup=pickup, error=err.user_message), err.http_status
     return _order_result(mobile, pickup, rows)
